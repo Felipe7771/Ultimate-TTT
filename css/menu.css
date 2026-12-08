@@ -1,0 +1,104 @@
+/* Telas de menu e de nomes: cartões, botões, formulários e opções de tempo. */
+
+/* ---------- Menu / setup screens ---------- */
+.setup-card{
+width:100%;
+max-width: 420px;
+background: var(--panel);
+border: 1px solid var(--line-soft);
+border-radius: 10px;
+padding: 28px 26px;
+margin-top: 6vh;
+}
+
+.setup-card h1{
+font-family:'Fraunces', serif;
+font-weight: 600;
+font-size: clamp(26px, 5vw, 32px);
+margin: 0 0 6px;
+}
+
+.setup-card .subtitle{
+color: var(--text-muted);
+font-size: 14px;
+line-height: 1.5;
+margin-bottom: 22px;
+}
+
+.big-button{
+width:100%;
+display:block;
+background: var(--panel-2);
+border: 1px solid var(--line-soft);
+color: var(--text);
+font-family:'Fraunces', serif;
+font-size: 17px;
+font-weight: 600;
+padding: 14px 18px;
+border-radius: 8px;
+cursor:pointer;
+margin-bottom: 10px;
+transition: border-color .15s ease, background .15s ease;
+text-align:left;
+}
+.big-button span.hint{
+display:block;
+font-family:'IBM Plex Sans', sans-serif;
+font-size: 12px;
+font-weight: 400;
+color: var(--text-muted);
+margin-top: 2px;
+}
+.big-button:hover{ border-color: var(--line); background: var(--hover); }
+
+.form-group{ margin-bottom: 16px; }
+.form-group label{
+display:block;
+font-size: 12px;
+letter-spacing: 0.04em;
+color: var(--text-muted);
+margin-bottom: 6px;
+}
+.form-group input[type="text"]{
+width:100%;
+background: var(--bg-2);
+border: 1px solid var(--line-soft);
+border-radius: 6px;
+padding: 10px 12px;
+font-family: 'IBM Plex Sans', sans-serif;
+font-size: 14px;
+color: var(--text);
+}
+.form-group input[type="text"]:focus{
+outline: none;
+border-color: var(--o-color);
+}
+
+button.primary{
+background: var(--text);
+color: var(--bg-2);
+border: none;
+padding: 10px 16px;
+border-radius: 6px;
+font-family: 'IBM Plex Sans', sans-serif;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+transition: opacity .15s ease;
+}
+button.primary:hover{ opacity: 0.85; }
+button.primary:disabled{ opacity: 0.5; cursor:not-allowed; }
+
+button.link-btn{
+background: none;
+border: none;
+color: var(--text-muted);
+font-size: 13px;
+text-decoration: underline;
+cursor: pointer;
+padding: 0;
+margin-top: 14px;
+}
+button.link-btn:hover{ color: var(--text); }
+
+/* Waiting screen */

@@ -1,0 +1,6 @@
+/* Ajustes finos do modo escuro. */
+
+/* ---------- Ajustes do modo escuro ---------- */
+:root[data-theme="dark"] .marks-layer{ filter: brightness(1.35); }
+:root[data-theme="dark"] .move-badge{ box-shadow: 0 0 0 1px rgba(236,226,200,0.55); }
+:root[data-theme="dark"] .versus{ background: rgba(8,6,4,0.95); }

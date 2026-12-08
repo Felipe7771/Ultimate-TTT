@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Tic-Tac-Toe — Command Table</title>
+<link rel="shortcut icon" href="https://networkbbdo.co.za/wp-content/uploads/2025/04/hash_red-scaled.png" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/lang.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/chaos.css">
+<link rel="stylesheet" href="css/time.css">
+<link rel="stylesheet" href="css/bot.css">
+<link rel="stylesheet" href="css/switches.css">
+<link rel="stylesheet" href="css/review.css">
+<link rel="stylesheet" href="css/dark.css">
+<link rel="stylesheet" href="css/desktop.css">
+
+</head>
+<body>
+
+<button class="theme-toggle" id="btnTheme" type="button">
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path></svg>
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</button>
+<div class="lang-picker" id="langPicker">
+  <button class="lang-toggle" id="btnLang" type="button" aria-haspopup="menu" aria-expanded="false" title="Language" data-i18n-title="lang.title" data-i18n-aria="lang.title" aria-label="Language">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"></path></svg>
+  </button>
+  <ul class="lang-menu" id="langMenu" role="menu" hidden></ul>
+</div>
+<script src="js/theme.js"></script>
+
+<div class="top-banner" id="topBanner"></div>
+
+<div class="versus" id="versus" role="status">
+  <div class="versus-row">
+    <div class="versus-side you" id="versusYou"><div class="versus-name" data-i18n="versus.you">YOU</div><div class="versus-mark" id="versusYouMark"></div></div>
+    <div class="versus-vs">VS</div>
+    <div class="versus-side bot" id="versusBot"><div class="versus-name">BIGOLD</div><div class="versus-mark" id="versusBotMark"></div></div>
+  </div>
+  <div class="versus-first" id="versusFirst"></div>
+</div>
+
+<!-- ===================== MENU ===================== -->
+<div class="screen show" id="screen-menu">
+  <div class="setup-card">
+    <h1>Ultimate <i>TTT</i></h1>
+    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v15.c06 (offline)</i></p>
+    <label class="checkbox-row">
+      <input type="checkbox" id="seriesToggleLocal">
+      <b data-i18n="menu.series.b">Best of 3</b> <span data-i18n="menu.series.rest">(first to win 2 games takes the series)</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="chaosToggleLocal">
+      <b data-i18n="menu.chaos.b">Chaos Mode</b> <span data-i18n="menu.chaos.rest">(Maltese Cross and Impostor Circle)</span>
+    </label>
+    <fieldset class="time-control">
+      <legend data-i18n="menu.timeLegend">Time per player</legend>
+      <div class="time-options">
+          <label><input type="radio" name="timeLocal" value="0" checked><span data-i18n="time.none">No Time</span></label>
+          <label><input type="radio" name="timeLocal" value="3"><span>3 min</span></label>
+          <label><input type="radio" name="timeLocal" value="5"><span>5 min</span></label>
+          <label><input type="radio" name="timeLocal" value="10"><span>10 min</span></label>
+      </div>
+    </fieldset>
+    <button class="big-button" id="btnLocal">
+      <span data-i18n="menu.local">Play Local</span>
+      <span class="hint" data-i18n="menu.localHint">Two players taking turns on the same device</span>
+    </button>
+    <button class="big-button bot" id="btnBot">
+      <span data-i18n="menu.bot">Play against Bigold</span>
+      <span class="hint" data-i18n="menu.botHint">You against the bot. No Best of 3, Time or Chaos</span>
+    </button>
+  </div>
+  <div class="menu-deco" aria-hidden="true"></div>
+</div>
+
+<!-- ===================== NOMES (MELHOR DE 3) ===================== -->
+<div class="screen" id="screen-names">
+  <div class="setup-card">
+    <h1 data-i18n="names.title">Best of 3</h1>
+    <p class="subtitle" data-i18n="names.subtitle">Who is playing the series?</p>
+    <div class="form-group">
+      <label for="nameP1" data-i18n="name.p1">Player 1</label>
+      <input type="text" id="nameP1" maxlength="18" placeholder="Player 1 name" data-i18n-placeholder="names.p1ph" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="nameP2" data-i18n="name.p2">Player 2</label>
+      <input type="text" id="nameP2" maxlength="18" placeholder="Player 2 name" data-i18n-placeholder="names.p2ph" autocomplete="off">
+    </div>
+    <button class="big-button" id="btnStartSeries" data-i18n="names.start">Start series</button>
+    <button class="link-btn" id="btnBackFromNames" data-i18n="names.back">← Back to menu</button>
+  </div>
+</div>
+
+<!-- ===================== GAME ===================== -->
+<div class="screen" id="screen-game">
+  <div class="layout">
+    <div class="main-col">
+      <header>
+        <h1>Ultimate Tic-Tac-Toe</h1>
+        <p class="subtitle" data-i18n="game.subtitle">Each move decides where your opponent must play next.</p>
+      </header>
+
+      <div class="series-info-bar" id="seriesInfoBar"></div>
+
+      <div class="scoreboard">
+        <div class="score-slot">
+          <div class="clock" id="clockX" role="timer" aria-label="X's time" data-i18n-aria="clock.aria.x"></div>
+          <div class="score-card x" id="scoreCardX">
+            <div>
+              <div class="score-label" id="labelX">PLAYER X</div>
+              <div class="score-mark">X</div>
+            </div>
+            <div class="score-points" title="Board points" data-i18n-title="score.points">
+              <div class="score-value" id="scoreX">0</div>
+              <svg class="hash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 3 7 21M17 3l-2 18M4 9h17M3 15h17"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="score-slot">
+          <div class="clock" id="clockO" role="timer" aria-label="O's time" data-i18n-aria="clock.aria.o"></div>
+          <div class="score-card o" id="scoreCardO">
+            <div>
+              <div class="score-label" id="labelO">PLAYER O</div>
+              <div class="score-mark">O</div>
+            </div>
+            <div class="score-points" title="Board points" data-i18n-title="score.points">
+              <div class="score-value" id="scoreO">0</div>
+              <svg class="hash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 3 7 21M17 3l-2 18M4 9h17M3 15h17"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-line" id="statusLine"></div>
+
+      <div class="board-row">
+      <div class="eval-bar" id="evalBar" data-lead="even" style="display:none;" title="Estimated advantage" data-i18n-title="bar.title">
+        <div class="eval-fill-x"></div>
+        <div class="eval-mid"></div>
+        <span class="eval-num" id="evalNum">0.0</span>
+      </div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board"></div>
+        <div class="review-loading" id="reviewLoading" hidden>
+          <div class="rl-box">
+            <div class="rl-pct" id="rlPct">0%</div>
+            <div class="rl-label" data-i18n="review.loading">Preparing the review…</div>
+            <div class="rl-bar"><i id="rlFill"></i></div>
+          </div>
+        </div>
+        <div class="endgame-overlay" id="endgame">
+          <div class="endgame-card">
+            <div class="points-view">
+            <div class="endgame-tag" id="endgameTag"></div>
+            <h2 id="endgameTitle"></h2>
+            <p class="endgame-afogamento-explain" id="endgameAfogamentoExplain"></p>
+            <div class="endgame-minimap" id="endgameMiniMap"></div>
+            <div class="endgame-scores">
+              <div class="endgame-score-item x">
+                <span class="eg-label" id="egLabelX">X</span>
+                <span class="eg-value" id="egValueX">0</span>
+              </div>
+              <div class="endgame-vs">×</div>
+              <div class="endgame-score-item o">
+                <span class="eg-label" id="egLabelO">O</span>
+                <span class="eg-value" id="egValueO">0</span>
+              </div>
+            </div>
+            </div>
+            <div class="timeout-view">
+              <svg class="timeout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="13.5" r="8"></circle>
+                <path d="M12 13.5V9M9.5 2.5h5M12 2.5v3M18.5 6.5l1.5-1.5"></path>
+              </svg>
+              <div class="endgame-tag" id="timeoutTag" style="display:block;"></div>
+              <h2 id="timeoutTitle"></h2>
+              <p class="timeout-reason" id="timeoutReason"></p>
+              <div class="timeout-clocks">
+                <div class="timeout-clock" id="timeoutBoxX"><div class="tc-name" id="timeoutNameX"></div><div class="tc-time" id="timeoutTimeX"></div></div>
+                <div class="timeout-clock" id="timeoutBoxO"><div class="tc-name" id="timeoutNameO"></div><div class="tc-time" id="timeoutTimeO"></div></div>
+              </div>
+              <p class="timeout-points" id="timeoutPoints"></p>
+            </div>
+            <p class="endgame-series-note" id="endgameSeriesNote"></p>
+            <button class="primary review-open" id="btnReview" type="button" data-i18n="review.open">Review game</button>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="review-note" id="reviewNote" aria-live="polite">
+        <div class="rn-card" id="rnCard" hidden>
+          <span class="rn-badge" id="rnBadge" aria-hidden="true"></span>
+          <div class="rn-body">
+            <p class="rn-seq" id="rnSeq"></p>
+            <p class="rn-verdict" id="rnVerdict"></p>
+            <p class="rn-desc" id="rnDesc"></p>
+          </div>
+          <button class="rn-best" id="btnBestMove" type="button" aria-pressed="false" hidden title="Show/hide the best move" data-i18n-title="review.bestTitle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3.2 3.6"></circle></svg>
+            <span data-i18n="review.best">Best</span>
+          </button>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="leave" id="btnLeaveGame" style="display:none;">Back to menu</button>
+        <div class="review-nav" id="reviewNav">
+          <button class="reset" id="btnReviewBack" type="button" title="Left arrow" data-i18n-title="review.leftTitle"><span data-i18n="review.back">◀ Back</span></button>
+          <button class="primary" id="btnReviewNext" type="button" title="Right arrow" data-i18n-title="review.rightTitle"><span data-i18n="review.next">Next ▶</span></button>
+        </div>
+        <div class="switches" id="evalSwitches" style="display:none;">
+          <label class="switch" title="Move evaluation" data-i18n-title="sw.eval">
+            <span class="sw-badge" aria-hidden="true">!</span>
+            <input type="checkbox" id="swEval" aria-label="Move evaluation" data-i18n-aria="sw.eval" checked>
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </label>
+          <label class="switch" title="Advantage bar" data-i18n-title="sw.bar">
+            <svg class="sw-bar" viewBox="0 0 12 20" aria-hidden="true"><rect x="0" y="0" width="12" height="10" rx="2" fill="var(--x-color)"/><rect x="0" y="10" width="12" height="10" rx="2" fill="var(--o-color)"/></svg>
+            <input type="checkbox" id="swBar" aria-label="Advantage bar" data-i18n-aria="sw.bar">
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </label>
+        </div>
+        <button class="reset" id="resetBtn">Restart game</button>
+      </div>
+    </div>
+
+    <div class="chaos-col" id="chaosCol" style="display:none;">
+      <h2 class="log-title" data-i18n="chaos.title">Chaos Mode</h2>
+      <div class="tactic-card">
+        <div class="tc-icon" data-marks="1:o,3:o,5:o,7:o"></div>
+        <div>
+          <h3 data-i18n="chaos.malteseTitle">Maltese Cross</h3>
+          <p data-i18n="chaos.malteseDesc">Having cells 2, 4, 6 and 8 of the same player. The center doesn't matter. Counts as a normal win.</p>
+        </div>
+      </div>
+      <div class="tactic-card">
+        <div class="tc-icon" data-marks="6:x,4:x,2:o" data-hl="2"></div>
+        <div>
+          <h3 data-i18n="chaos.impostorTitle">Impostor Circle</h3>
+          <p data-i18n="chaos.impostorDesc">Arm it and play to complete a line whose other 2 cells belong to the opponent: the quadrant becomes yours. 3 uses per game.</p>
+        </div>
+      </div>
+      <div class="impostor-charges" id="impostorCharges"></div>
+      <button class="impostor-btn" id="btnImpostor" type="button">Arm Impostor Circle</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/core/constants.js"></script>
+<script src="js/i18n/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/i18n/pt-br.js"></script>
+<script src="js/core/rules.js"></script>
+<script src="js/ai/evaluator.js"></script>
+<script src="js/ai/bot-engine.js"></script>
+<script src="js/ui/notifications.js"></script>
+<script src="js/ui/language.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/ui/elements.js"></script>
+<script src="js/ui/state.js"></script>
+<script src="js/ui/eval-feedback.js"></script>
+<script src="js/ui/debug-export.js"></script>
+<script src="js/ui/chaos-ui.js"></script>
+<script src="js/modes/clock.js"></script>
+<script src="js/modes/review.js"></script>
+<script src="js/ui/marks.js"></script>
+<script src="js/ui/board-fit.js"></script>
+<script src="js/modes/local.js"></script>
+<script src="js/modes/bot.js"></script>
+<script src="js/ui/render.js"></script>
+<script src="js/ui/menu.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>

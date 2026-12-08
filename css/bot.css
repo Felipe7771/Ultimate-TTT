@@ -1,0 +1,35 @@
+/* Bigold: botão do menu e animação de abertura (VOCÊ vs BIGOLD). */
+
+/* ---------- Bigold (bot) ---------- */
+:root{ --bot-color: #6b4a8f; }
+.big-button.bot, .big-button.bot:hover{ background: var(--bot-color); border-color: var(--bot-color); color: #fbf3d9; }
+.big-button.bot span.hint{ color: #e4d7f0; }
+.big-button.bot:hover{ filter: brightness(1.1); }
+.versus{
+position: fixed; inset: 0; z-index: 90; display:none;
+align-items:center; justify-content:center; flex-direction:column; gap: 22px;
+background: rgba(54,44,31,0.94); color: #fbf3d9; overflow:hidden; padding: 16px;
+}
+.versus.show{ display:flex; animation: versus-life 2.3s ease forwards; }
+.versus-row{ display:flex; align-items:center; justify-content:center; gap: clamp(12px, 4vw, 40px); width:100%; }
+.versus-side{
+flex: 0 1 220px; min-width:0; text-align:center; padding: 18px 8px; border-radius: 12px;
+background: var(--panel-2); color: var(--text); border: 4px solid currentColor;
+}
+.versus-side.you{ animation: versus-left .45s cubic-bezier(.2,.9,.3,1.2) both; }
+.versus-side.bot{ animation: versus-right .45s cubic-bezier(.2,.9,.3,1.2) both; }
+.versus-side.x{ border-color: var(--x-color); }
+.versus-side.o{ border-color: var(--o-color); }
+.versus-name{ font-family:'Fraunces', serif; font-weight:700; font-size: clamp(18px, 5vw, 30px); letter-spacing: .04em; }
+.versus-mark{ font-family:'Fraunces', serif; font-weight:700; font-size: clamp(56px, 14vw, 96px); line-height:1.1; }
+.versus-side.x .versus-mark{ color: var(--x-color); }
+.versus-side.o .versus-mark{ color: var(--o-color); }
+.versus-vs{ font-family:'Fraunces', serif; font-weight:700; font-size: clamp(26px, 7vw, 48px); animation: versus-pop .4s .35s both; }
+.versus-first{ font-size: 15px; animation: versus-pop .4s .6s both; }
+@keyframes versus-left{ from{ transform: translateX(-70vw); } to{ transform: none; } }
+@keyframes versus-right{ from{ transform: translateX(70vw); } to{ transform: none; } }
+@keyframes versus-pop{ from{ transform: scale(2); opacity:0; } to{ transform: none; opacity:1; } }
+@keyframes versus-life{ 0%{ opacity:0; } 6%, 86%{ opacity:1; } 100%{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){
+.versus-side, .versus-vs, .versus-first{ animation: none !important; }
+}

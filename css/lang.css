@@ -1,0 +1,26 @@
+/* Botão de idioma do menu (globo) e a lista de idiomas. */
+
+.lang-picker{ display:none; position:absolute; top: 2px; right: 40px; z-index: 50; }
+body:has(#screen-menu.show) .lang-picker{ display:block; }
+.lang-toggle{
+  width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  display:flex; align-items:center; justify-content:center;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line-soft);
+  cursor: pointer;
+}
+.lang-toggle:hover{ border-color: var(--line); background: var(--hover); }
+.lang-toggle svg{ width: 16px; height: 16px; }
+.lang-menu{
+  position:absolute; top: 34px; right: 0; min-width: 160px; margin: 0; padding: 4px; list-style: none;
+  background: var(--panel); border: 1px solid var(--line-soft); border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+}
+.lang-menu[hidden]{ display:none; }
+.lang-option{
+  display:flex; justify-content:space-between; align-items:center; gap: 12px; width:100%;
+  padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: var(--text);
+  font: 400 13px 'IBM Plex Sans', system-ui, sans-serif; text-align:left; cursor:pointer;
+}
+.lang-option:hover{ background: var(--hover); }
+.lang-option[aria-checked="true"]{ font-weight: 600; }
+.lang-option[aria-checked="true"]::after{ content: '\2713'; color: var(--o-color); }
