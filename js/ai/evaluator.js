@@ -13,6 +13,10 @@
 // sobre o motor de regras real (applyMove), mais regras táticas para
 // trocas de pontos. Ver "Especificação — Avaliação de Jogadas".
 // ---------------------------------------------------------------------
+// Símbolo do selo: texto, ou ícone SVG quando houver (selo 'forced').
+function fillBadge(el, info){
+  if (info.icon) el.innerHTML = info.icon; else el.textContent = info.symbol;
+}
 const MOVE_EVAL_INFO = {
   terrible: { symbol: '!?', className: 'mb-terrible', animClass: 'badge-enter-hard', labelKey: 'eval.terrible' },
   bad: { symbol: '?', className: 'mb-bad', animClass: 'badge-enter-soft', labelKey: 'eval.bad' },
@@ -20,6 +24,7 @@ const MOVE_EVAL_INFO = {
   safe: { symbol: '🛡', className: 'mb-safe', animClass: 'badge-enter-soft', labelKey: 'eval.safe' },
   equal: { symbol: '=', className: 'mb-equal', animClass: 'badge-enter-soft', labelKey: 'eval.equal' },
   good: { symbol: '!', className: 'mb-good', animClass: 'badge-enter-soft', labelKey: 'eval.good' },
+  forced: { symbol: '»', icon: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.596 7.304a.802.802 0 0 1 0 1.392l-6.363 3.692C.713 12.69 0 12.345 0 11.692V4.308c0-.653.713-.998 1.233-.696z"/><path d="M15.596 7.304a.802.802 0 0 1 0 1.392l-6.363 3.692C8.713 12.69 8 12.345 8 11.692V4.308c0-.653.713-.998 1.233-.696z"/></svg>', className: 'mb-forced', animClass: 'badge-enter-soft', labelKey: 'eval.forced' },
   brilliant: { symbol: '!!', className: 'mb-brilliant', animClass: 'badge-enter-hard', labelKey: 'eval.brilliant' }
 };
 
@@ -258,8 +263,7 @@ function evalCandidates(beforeState, player, moves){
 
 // Avalia a jogada (qIndex, cIndex) feita por "player". beforeState é o
 // estado COMPLETO antes da jogada (currentPlayer === player). Retorna a
-// chave de MOVE_EVAL_INFO, ou null quando não havia escolha (1 só jogada
-// legal) ou o estado não bate. afterState é o estado depois da jogada.
+// chave de MOVE_EVAL_INFO ('forced' quando só havia 1 jogada legal) ou null quando o estado não bate. afterState é o estado depois da jogada.
 // dbg (opcional) recebe os números intermediários, pra teste/calibragem.
 // Nota de uma candidata "me" comparada com todas as outras (cands).
 // cache evita recalcular a posição anterior ao classificar várias.
@@ -323,8 +327,10 @@ function evaluateMove(beforeState, afterState, qIndex, cIndex, player, dbg){
   const opponent = evalOther(player);
   const sg = player === 'X' ? 1 : -1;
   const moves = evalLegalMoves(beforeState);
-  if (moves.length <= 1) return null;
   if (beforeState.currentPlayer !== player) return null;
+  // Quadrante forçado: só havia uma jogada legal, sem escolha e sem cálculo.
+  if (moves.length === 1) return (moves[0][0] === qIndex && moves[0][1] === cIndex) ? 'forced' : null;
+  if (moves.length === 0) return null;
 
   const cands = evalCandidates(beforeState, player, moves);
   const me = cands.find((x) => x.q === qIndex && x.c === cIndex);
@@ -377,7 +383,7 @@ function pathScores(state, path){
 
 function explainMove(beforeState, q, c, player, label, pre){
   const result = { path: [], arrows: [], best: null, alt: null, events: 0, seq: '', text: '' };
-  if (!label || label === 'safe') return result;
+  if (!label || label === 'safe' || label === 'forced') return result;
   const opp = evalOther(player);
   const moves = evalLegalMoves(beforeState);
   // pre = { cands, cache } vindos da avaliação do mesmo lance: evita repetir a busca.
@@ -448,9 +454,13 @@ function explainMove(beforeState, q, c, player, label, pre){
   const attachAlt = (x, lbl) => {
     const p = (lbl === 'equal' || lbl === 'good' || lbl === 'brilliant') ? buildPath(x, lbl, classify(x)) : [];
     const names = [moveName(player, x.q, x.c)].concat(p.map(([pq, pc, pp]) => moveName(pp, pq, pc)));
+    const closes = x.after.scores[player] > beforeState.scores[player];
     result.alt = {
       i: x.q * 9 + x.c, label: lbl, path: p, arrows: buildArrows(x.q, x.c, p).arrows,
-      seq: p.length ? t('expl.bestMoves', { list: names.join(', ') }) : t('expl.bestMove', { move: names[0] })
+      move: names[0],
+      // detalhe da seção "Melhor lance": a sequência ou, sem ela, o que o lance faz
+      detail: p.length ? names.join(', ')
+        : closes ? t('best.closes', { q: quadrantName(x.q) }) : t('best.advantage')
     };
   };
 
@@ -460,7 +470,7 @@ function explainMove(beforeState, q, c, player, label, pre){
     const hit = labelled.find((e) => e.label === 'brilliant') || labelled.find((e) => e.label === 'good');
     if (hit){
       result.best = { i: hit.x.q * 9 + hit.x.c, color: 'cyan', dashed: true };
-      result.text = t(hit.label === 'brilliant' ? 'expl.hadBrilliant' : 'expl.hadGood', { move: moveName(player, hit.x.q, hit.x.c) });
+      result.text = t(hit.label === 'brilliant' ? 'expl.hadBrilliant' : 'expl.hadGood');
       attachAlt(hit.x, hit.label);
     }
     return result;
@@ -479,10 +489,7 @@ function explainMove(beforeState, q, c, player, label, pre){
       result.best = { i: altX.q * 9 + altX.c, color: player === 'X' ? 'red' : 'blue', dashed: true };
       attachAlt(altX, altLabel);
     }
-    if (label === 'bad'){
-      if (altX) result.text = t('expl.better', { move: moveName(player, altX.q, altX.c) });
-      return result;
-    }
+    if (label === 'bad') return result;
   }
 
   // Caminho
@@ -503,10 +510,6 @@ function explainMove(beforeState, q, c, player, label, pre){
     parts.push(t(label === 'equal' ? 'expl.exchange' : 'expl.forecast', { events: events.join(t('expl.then')) }));
   }
   if (free) parts.push(t('expl.free', { p: free }));
-  if (label === 'terrible' && result.best){
-    const i = result.best.i;
-    parts.push(t('expl.better', { move: moveName(player, Math.floor(i / 9), i % 9) }));
-  }
   result.seq = path.length
     ? t('expl.moves', { list: [moveName(player, q, c)].concat(path.map(([pq, pc, pp]) => moveName(pp, pq, pc))).join(', ') })
     : '';

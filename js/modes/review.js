@@ -103,25 +103,35 @@ function computeReviewStep(step){
   ev.dbg.pre = null; // libera a busca guardada
 }
 
-// Cartão do lance: selo, lances previstos, veredito, descrição e o botão "Melhor".
+// Cartão do lance (selo, lances previstos, veredito, descrição) e seção do melhor lance.
 function updateReviewCard(){
   const step = review.step, ev = step > 0 ? review.evals[step] : null;
   const card = document.getElementById('rnCard');
+  updateBestCard(ev);
   if (!ev || !ev.label){ card.hidden = true; return; }
-  const expl = ev.expl, alt = expl && expl.alt;
-  const showBest = review.showBest && !!alt;
+  const expl = ev.expl;
   card.hidden = false;
   card.className = 'rn-card v-' + ev.label;
-  document.getElementById('rnBadge').textContent = MOVE_EVAL_INFO[ev.label].symbol;
-  document.getElementById('rnSeq').textContent = !expl ? '' : (showBest ? alt.seq : expl.seq);
+  fillBadge(document.getElementById('rnBadge'), MOVE_EVAL_INFO[ev.label]);
+  document.getElementById('rnSeq').textContent = expl ? expl.seq : '';
   document.getElementById('rnVerdict').textContent = t('verdict.' + ev.label, { move: moveName(ev.player, ev.q, ev.c) });
   document.getElementById('rnDesc').textContent = ev.desc || '';
-  const btn = document.getElementById('btnBestMove');
-  btn.hidden = !alt;
-  btn.setAttribute('aria-pressed', String(showBest));
 }
 
-// Marcações automáticas: as do lance jogado ou, com o botão "Melhor" ativo, as da melhor jogada.
+// Seção do melhor lance: só existe quando há uma jogada melhor; o conteúdo aparece com o olho aberto.
+function updateBestCard(ev){
+  const card = document.getElementById('rnBestCard');
+  const alt = ev && ev.label && ev.expl && ev.expl.alt;
+  card.hidden = !alt;
+  if (!alt) return;
+  const show = review.showBest;
+  card.className = 'rn-card rn-bestcard v-' + ev.label;
+  document.getElementById('btnBestMove').setAttribute('aria-pressed', String(show));
+  document.getElementById('rnBestTitle').textContent = show ? t('best.title', { move: alt.move }) : t('best.hidden');
+  document.getElementById('rnBestDetail').textContent = show ? alt.detail : '';
+}
+
+// Marcações automáticas: as do lance jogado ou, com o olho aberto, as da melhor jogada.
 function applyReviewMarks(){
   autoMarks = null;
   const ev = review.step > 0 ? review.evals[review.step] : null;
@@ -154,6 +164,7 @@ function exitReview(){
   drawMarks();
   setReviewLoading(false);
   document.getElementById('rnCard').hidden = true;
+  document.getElementById('rnBestCard').hidden = true;
   document.getElementById('reviewNote').style.display = 'none';
   document.getElementById('reviewNav').style.display = 'none';
 }
@@ -202,10 +213,10 @@ function renderReview(){
   document.getElementById('reviewNote').style.display = 'block';
   updateReviewCard();
   applyReviewMarks();
-  const card = document.getElementById('rnCard');
-  card.classList.remove('rn-enter');
-  void card.offsetWidth; // reinicia a animação de entrada
-  card.classList.add('rn-enter');
+  const cards = [document.getElementById('rnCard'), document.getElementById('rnBestCard')];
+  cards.forEach((card) => card.classList.remove('rn-enter'));
+  void cards[0].offsetWidth; // reinicia a animação de entrada
+  cards.forEach((card) => card.classList.add('rn-enter'));
 }
 
 function reviewGo(delta){

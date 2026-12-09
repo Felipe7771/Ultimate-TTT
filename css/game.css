@@ -20,6 +20,8 @@ align-items:center;
 }
 
 header{ width:100%; text-align:left; margin-bottom: 14px; }
+/* Celular: título e descrição saem da partida (e da revisão) para sobrar espaço ao tabuleiro. */
+@media (max-width: 760px){ #screen-game header{ display:none; } }
 
 h1{
 font-family:'Fraunces', serif;
@@ -191,6 +193,8 @@ box-shadow: 0 0 0 1px rgba(54,44,31,0.25);
 .move-badge.mb-equal{ background: #7a5230; }
 .move-badge.mb-good{ background: #2c6a86; }
 .move-badge.mb-brilliant{ background: #17a6b4; }
+.move-badge.mb-forced{ background: #111; }
+.move-badge svg{ width: 58%; height: 58%; }
 
 @keyframes badge-pop-soft{
 0%{ transform: scale(0.2); opacity: 0; }
