@@ -86,7 +86,7 @@ function advantageSentence(step, ev){
 
 function computeReviewStep(step){
   const ev = reviewEval(step);
-  review.bars[step] = advantageValue(review.states[step]);
+  review.bars[step] = advantageValue(review.states[step], true);
   if (ev.label){
     try {
       ev.expl = explainMove(review.states[step - 1], ev.q, ev.c, ev.player, ev.label, ev.dbg.pre);

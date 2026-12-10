@@ -4,6 +4,6 @@ const root = require('path').join(__dirname, '..', '..', 'js') + '/';
 const files = ['core/constants.js', 'core/rules.js', 'ai/evaluator.js', 'ai/bot-engine.js'];
 let src = files.map((f) => fs.readFileSync(root + f, 'utf8')).join('\n;\n');
 src = 'const t = (k) => k;\n' + src + `
-;return { emptyGameState, applyMove, cloneGameState, evalLegalMoves, evalCandidates, classifyCandidate, advantageValue,
+;return { emptyGameState, applyMove, cloneGameState, evalLegalMoves, evalCandidates, classifyCandidate, advantageValue, mateIn, MATE_CFG,
   EVAL_CFG, evalPlay, matchOutcome, leadsToGuaranteedVictory, positionValue, moveName, exportSnapshot, importSnapshot, evaluateMove, blockedOpponentThreat, evalOther };`;
 module.exports = new Function(src)();

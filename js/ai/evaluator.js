@@ -522,7 +522,42 @@ function explainMove(beforeState, q, c, player, label, pre){
 // é mais estável que o V estático (não balança no meio de uma troca).
 // over  = partida encerrada (v é a diferença real de pontos);
 // decided = +1/-1 quando a busca já enxerga o fim da partida a favor de X/O.
-function advantageValue(state){
+// Mate ("M3"): em quantos lances DE QUEM ESTÁ GANHANDO ele força o fim da partida com vitória,
+// contra qualquer defesa (todas as jogadas do adversário, sem o corte da busca normal).
+// Busca separada, só chamada quando a vitória já está decidida. Profundidade própria (em jogadas
+// de ambos); estourou o orçamento de nós = null (sem M). Determinística: não depende de tempo.
+const MATE_CFG = { maxPlies: 5, nodeBudget: 400000 };
+function mateIn(state, winner){
+  const opp = evalOther(winner);
+  const ctx = { nodes: 0, over: false };
+  const search = (s, plies) => {
+    if (s.gameOver) return s.scores[winner] > s.scores[opp];
+    if (plies === 0) return false;
+    if (++ctx.nodes > MATE_CFG.nodeBudget){ ctx.over = true; return false; }
+    const moves = evalLegalMoves(s);
+    if (s.currentPlayer === winner){
+      // tenta primeiro as que fecham quadrante
+      const kids = moves.map(([q, c]) => { const t = evalPlay(s, q, c); return { t, g: t.scores[winner] - s.scores[winner] }; })
+        .sort((a, b) => b.g - a.g);
+      for (const k of kids) if (search(k.t, plies - 1)) return true;
+      return false;
+    }
+    if (!moves.length) return false;
+    for (const [q, c] of moves) if (!search(evalPlay(s, q, c), plies - 1)) return false;
+    return true;
+  };
+  for (let p = 1; p <= MATE_CFG.maxPlies; p++){
+    if (search(state, p)){
+      const m = state.currentPlayer === winner ? Math.ceil(p / 2) : Math.floor(p / 2);
+      return m > 0 ? m : null;
+    }
+    if (ctx.over) return null;
+  }
+  return null;
+}
+
+// withMate: acrescenta info.mate (número de lances do vencedor) quando a vitória está decidida e dentro do alcance.
+function advantageValue(state, withMate){
   if (state.gameOver){
     return { v: state.scores.X - state.scores.O, over: true, decided: 0 };
   }
@@ -531,7 +566,9 @@ function advantageValue(state){
   const r = evalSearch(state, wide ? EVAL_CFG.wideDepth : EVAL_CFG.depth, -Infinity, Infinity);
   if (Math.abs(r.v) > EVAL_CFG.endBonus / 2){
     const sign = Math.sign(r.v);
-    return { v: r.v - sign * EVAL_CFG.endBonus, over: false, decided: sign };
+    const info = { v: r.v - sign * EVAL_CFG.endBonus, over: false, decided: sign };
+    if (withMate) info.mate = mateIn(state, sign > 0 ? 'X' : 'O');
+    return info;
   }
   return { v: r.v, over: false, decided: 0 };
 }
