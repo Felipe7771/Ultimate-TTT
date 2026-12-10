@@ -93,17 +93,27 @@ pointer-events:none; z-index:3; overflow:visible;
 .board-row .board-wrap{ flex:0 1 560px; width:auto; min-width:0; }
 .eval-bar{
 --p: 50%;
-position:relative; flex:0 0 30px; overflow:hidden;
-border-radius:6px; border:1px solid var(--line);
+position:relative; flex:0 0 30px;
+border-radius:6px;
+background: var(--line); /* a "moldura" é este fundo aparecendo 1px em volta do corpo */
+clip-path: var(--clip-v, none); /* trapézio irregular sorteado por partida (pencil.js) */
+}
+.eval-body{
+position:absolute; inset:1px; border-radius:5px; overflow:hidden;
 background: var(--o-color);
+clip-path: var(--clip-v, none);
 }
 .eval-fill-x{
 position:absolute; left:0; right:0; top:0; height:var(--p);
 background: var(--x-color); transition: height .45s ease;
+/* borda entre X e O levemente inclinada (reta nos extremos 0% e 100%) */
+clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ta, 0px)), 0 calc(100% - var(--tb, 0px)));
 }
+.eval-bar[data-edge="flat"] .eval-fill-x{ clip-path: none; }
 .eval-mid{
 position:absolute; left:0; right:0; top:50%; height:2px; margin-top:-1px;
 background: rgba(251,243,217,.85);
+transform: rotate(var(--mid-rot, 0deg));
 }
 .eval-num{
 position:absolute; padding:1px 3px; border-radius:3px;
@@ -117,8 +127,10 @@ color:#fbf3d9; background: rgba(0,0,0,.32);
 @media (max-width: 760px){
 .board-row{ flex-direction:column; gap:8px; width:min(92vw, 560px); }
 .board-row .board-wrap{ flex:0 0 auto; width:100%; }
-.eval-bar{ flex:0 0 26px; width:100%; }
-.eval-fill-x{ top:0; bottom:0; left:0; right:auto; height:auto; width:var(--p); transition: width .45s ease; }
+.eval-bar{ flex:0 0 26px; width:100%; clip-path: var(--clip-h, none); }
+.eval-body{ clip-path: var(--clip-h, none); }
+.eval-fill-x{ top:0; bottom:0; left:0; right:auto; height:auto; width:var(--p); transition: width .45s ease;
+  clip-path: polygon(0 0, calc(100% - var(--ta, 0px)) 0, calc(100% - var(--tb, 0px)) 100%, 0 100%); }
 .eval-mid{ top:0; bottom:0; left:50%; right:auto; width:2px; height:auto; margin:0 0 0 -1px; }
 .eval-bar[data-lead="x"] .eval-num{ left:4px; right:auto; top:50%; bottom:auto; transform:translateY(-50%); }
 .eval-bar[data-lead="o"] .eval-num{ right:4px; left:auto; top:50%; bottom:auto; transform:translateY(-50%); }

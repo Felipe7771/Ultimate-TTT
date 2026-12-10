@@ -9,7 +9,7 @@ I18N.pt = {
   "app.title": "Ultimate Tic-Tac-Toe — Mesa de Comando",
   "theme.light": "Usar modo claro",
   "theme.dark": "Usar modo escuro",
-  "menu.version": "versão atual: 1.v18.c00 (offline)",
+  "menu.version": "versão atual: 1.v20.c00 (offline)",
   "menu.series.b": "Melhor de 3",
   "menu.series.rest": "(o primeiro a vencer 2 jogos leva a série)",
   "menu.chaos.b": "Modo Caos",

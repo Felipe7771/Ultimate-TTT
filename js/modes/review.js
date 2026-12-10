@@ -18,6 +18,7 @@ function reviewableMoves(moves, state){
 }
 
 function startReview(data){
+  if (data.salt !== undefined) pencilUseSalt(data.salt);
   const states = [emptyGameState(0)];
   data.moves.forEach((idx) => {
     const next = cloneGameState(states[states.length - 1]);
@@ -113,6 +114,7 @@ function updateReviewCard(){
   card.hidden = false;
   card.className = 'rn-card v-' + ev.label;
   fillBadge(document.getElementById('rnBadge'), MOVE_EVAL_INFO[ev.label]);
+  document.getElementById('rnBadge').style.borderRadius = pencilBlob('rn' + step);
   document.getElementById('rnSeq').textContent = expl ? expl.seq : '';
   document.getElementById('rnVerdict').textContent = t('verdict.' + ev.label, { move: moveName(ev.player, ev.q, ev.c) });
   document.getElementById('rnDesc').textContent = ev.desc || '';
@@ -244,7 +246,8 @@ function openReview(moves, state, ctx){
   const data = {
     moves,
     names: { X: ctx.names.X, O: ctx.names.O },
-    byTime: state.endReason === 'tempo'
+    byTime: state.endReason === 'tempo',
+    salt: pencilSalt // a revisão mostra os mesmos desenhos da partida
   };
   stopBot();
   if (localRevealTimer){ clearTimeout(localRevealTimer); localRevealTimer = null; }

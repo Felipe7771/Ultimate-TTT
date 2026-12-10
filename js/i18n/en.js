@@ -9,7 +9,7 @@ I18N.en = {
   "app.title": "Ultimate Tic-Tac-Toe — Command Table",
   "theme.light": "Use light mode",
   "theme.dark": "Use dark mode",
-  "menu.version": "current version: 1.v18.c00 (offline)",
+  "menu.version": "current version: 1.v20.c00 (offline)",
   "menu.series.b": "Best of 3",
   "menu.series.rest": "(first to win 2 games takes the series)",
   "menu.chaos.b": "Chaos Mode",

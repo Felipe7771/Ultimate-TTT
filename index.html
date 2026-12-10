@@ -51,7 +51,7 @@
 <div class="screen show" id="screen-menu">
   <div class="setup-card">
     <h1>Ultimate <i>TTT</i></h1>
-    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v18.c00 (offline)</i></p>
+    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v20.c00 (offline)</i></p>
     <label class="checkbox-row">
       <input type="checkbox" id="seriesToggleLocal">
       <b data-i18n="menu.series.b">Best of 3</b> <span data-i18n="menu.series.rest">(first to win 2 games takes the series)</span>
@@ -143,9 +143,11 @@
 
       <div class="board-row">
       <div class="eval-bar" id="evalBar" data-lead="even" style="display:none;" title="Estimated advantage" data-i18n-title="bar.title">
-        <div class="eval-fill-x"></div>
-        <div class="eval-mid"></div>
-        <span class="eval-num" id="evalNum">0.0</span>
+        <div class="eval-body">
+          <div class="eval-fill-x"></div>
+          <div class="eval-mid"></div>
+          <span class="eval-num" id="evalNum">0.0</span>
+        </div>
       </div>
       <div class="board-wrap" id="boardWrap">
         <div class="board" id="board"></div>
@@ -270,6 +272,7 @@
 <script src="js/ai/bot-engine.js"></script>
 <script src="js/ui/notifications.js"></script>
 <script src="js/ui/language.js"></script>
+<script src="js/ui/pencil.js"></script>
 <script src="js/ui/screens.js"></script>
 <script src="js/ui/elements.js"></script>
 <script src="js/ui/state.js"></script>

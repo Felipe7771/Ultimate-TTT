@@ -30,7 +30,8 @@ function scheduleMoveEval(beforeState, afterState, q, c, player){
     if (info && cellEl && !cellEl.querySelector('.move-badge')){
       const badge = document.createElement('span');
       badge.className = 'move-badge ' + info.className + ' ' + info.animClass;
-      badge.textContent = info.symbol;
+      fillBadge(badge, info);
+      badge.style.borderRadius = pencilBlob(q * 9 + c);
       badge.title = t(info.labelKey);
       cellEl.appendChild(badge);
       entry.justSet = false;
@@ -56,10 +57,17 @@ function setEvalBar(info){
   else if (info.decided) pct = info.decided > 0 ? 100 : 0;
   else pct = Math.min(98, Math.max(2, 100 / (1 + Math.exp(-0.8 * info.v))));
   bar.style.setProperty('--p', pct.toFixed(1) + '%');
-  const lead = info.v > 0.05 ? 'x' : info.v < -0.05 ? 'o' : 'even';
+  bar.dataset.edge = (pct <= 0 || pct >= 100) ? 'flat' : ''; // sem inclinação quando um lado já tem tudo
+  // Com vitória forçada à vista (info.mate), o número vira "M3" e fica do lado de quem vence.
+  const lead = info.mate ? (info.decided > 0 ? 'x' : 'o') : info.v > 0.05 ? 'x' : info.v < -0.05 ? 'o' : 'even';
   bar.dataset.lead = lead;
   const abs = Math.abs(info.v);
   const body = info.over ? String(Math.round(abs)) : abs.toFixed(1).replace('.', t('num.decimal'));
+  if (info.mate){
+    num.textContent = 'M' + info.mate;
+    bar.title = t(info.mate === 1 ? 'bar.mate1' : 'bar.mate', { who: lead.toUpperCase(), n: info.mate });
+    return;
+  }
   num.textContent = lead === 'even' ? '0' + t('num.decimal') + '0' : (lead === 'x' ? '+' : '\u2212') + body;
   bar.title = lead === 'even' ? t('bar.even')
     : t('bar.lead', { who: lead.toUpperCase(), num: num.textContent });
@@ -73,7 +81,7 @@ function scheduleEvalBar(state){
   setTimeout(() => {
     let info;
     try {
-      info = advantageValue(state);
+      info = advantageValue(state, true);
     } catch (err){
       console.error('Falha ao calcular a barra de vantagem:', err);
       return;

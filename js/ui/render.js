@@ -137,7 +137,8 @@ function renderGame(state, ctx){
       if (c === 6) cellEl.dataset.quad = quadrantName(q);
       if (value){
         cellEl.classList.add('filled', value.toLowerCase());
-        cellEl.textContent = value;
+        cellEl.setAttribute('aria-label', value);
+        cellEl.appendChild(pencilSymbol(value, q * 9 + c));
       }
       if (!playableHere && !value){
         cellEl.classList.add('locked-turn');
@@ -158,7 +159,8 @@ function renderGame(state, ctx){
         if (info){
           const badge = document.createElement('span');
           badge.className = 'move-badge ' + info.className + (lastMoveEval.justSet ? ' ' + info.animClass : '');
-          badge.textContent = info.symbol;
+          fillBadge(badge, info);
+          badge.style.borderRadius = pencilBlob(evalKey);
           badge.title = t(info.labelKey);
           cellEl.appendChild(badge);
           lastMoveEval.justSet = false;
@@ -176,13 +178,8 @@ function renderGame(state, ctx){
       svg.setAttribute('class', 'win-line-svg');
       svg.setAttribute('viewBox', '0 0 100 100');
       svg.setAttribute('preserveAspectRatio', 'none');
-      [[16.6, 50, 83.3, 50], [50, 16.6, 50, 83.3]].forEach(([x1, y1, x2, y2]) => {
-        const line = document.createElementNS(svgNS, 'line');
-        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-        line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-        line.setAttribute('stroke', color);
-        line.setAttribute('stroke-width', '4');
-        svg.appendChild(line);
+      [[16.6, 50, 83.3, 50], [50, 16.6, 50, 83.3]].forEach(([x1, y1, x2, y2], k) => {
+        pencilWinLine(svg, { x1, y1, x2, y2 }, color, 'q' + q + 'm' + k);
       });
       qEl.appendChild(svg);
     } else if ((status === 'X' || status === 'O') && winType === 'impostor'){
@@ -190,7 +187,7 @@ function renderGame(state, ctx){
       qEl.classList.add('impostor-won');
       const mark = document.createElement('div');
       mark.className = 'impostor-mark ' + status.toLowerCase();
-      mark.textContent = status;
+      mark.appendChild(pencilSymbol(status, 'imp' + q));
       qEl.appendChild(mark);
     } else if ((status === 'X' || status === 'O') && state.quadrantWinLine[q]){
       const coords = LINE_COORDS[state.quadrantWinLine[q]];
@@ -200,14 +197,7 @@ function renderGame(state, ctx){
       svg.setAttribute('class', 'win-line-svg');
       svg.setAttribute('viewBox', '0 0 100 100');
       svg.setAttribute('preserveAspectRatio', 'none');
-      const line = document.createElementNS(svgNS, 'line');
-      line.setAttribute('x1', coords.x1);
-      line.setAttribute('y1', coords.y1);
-      line.setAttribute('x2', coords.x2);
-      line.setAttribute('y2', coords.y2);
-      line.setAttribute('stroke', color);
-      line.setAttribute('stroke-width', '4');
-      svg.appendChild(line);
+      pencilWinLine(svg, coords, color, 'q' + q + 'l' + state.quadrantWinLine[q]);
       qEl.appendChild(svg);
     } else if (status === 'draw'){
       const badge = document.createElement('div');
@@ -223,6 +213,7 @@ function renderGame(state, ctx){
 
     boardEl.appendChild(qEl);
   }
+  pencilGridLines(boardEl);
 
   // Flash da tática: uma vez por quadrante. Tabuleiro vazio zera o controle;
   // no primeiro render (entrada tardia, espectador) só semeia, sem disparar.

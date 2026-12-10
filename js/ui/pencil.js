@@ -1,0 +1,196 @@
+/*
+ * Traço de lápis: símbolos X e O em SVG e linhas de quadrante vencido, com leve irregularidade.
+ * A irregularidade vem de um sorteio com semente (posição da casa / do quadrante + número da partida),
+ * então o mesmo lance sempre sai com o mesmo desenho durante a partida (e na revisão dela), mesmo com o
+ * tabuleiro redesenhado a cada jogada; já a cada partida nova o número muda e os desenhos mudam.
+ * Puro desenho (não lê o estado do jogo). Depende de: nada.
+ */
+
+const PENCIL_NS = 'http://www.w3.org/2000/svg';
+let pencilMaskId = 0;
+// Número da partida: muda a cada partida (e a cada jogo da série); a revisão reaproveita o da partida revisada.
+let pencilSalt = Math.floor(Math.random() * 1e9);
+function pencilNewSalt(){ pencilUseSalt(Math.floor(Math.random() * 1e9)); }
+function pencilUseSalt(s){ pencilSalt = s; pencilApplyBarShape(); }
+
+function pencilHash(str){
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+// mulberry32: sorteio com semente, devolve função () => [0,1)
+function pencilRng(seed){
+  let a = (typeof seed === 'number' ? seed : pencilHash(String(seed))) >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const pencilSpan = (rnd, lo, hi) => lo + rnd() * (hi - lo);
+const pencilFmt = (pts) => pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+
+// Traço que afina: trapézio de p1 a p2 com largura w1 no começo e w2 no fim; "bow" curva um pouco o meio.
+function pencilStroke(p1, p2, w1, w2, bow){
+  const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const mid = [(p1[0] + p2[0]) / 2 + nx * bow, (p1[1] + p2[1]) / 2 + ny * bow];
+  const wm = (w1 + w2) / 2;
+  const side = (k) => [
+    [p1[0] + nx * k * w1 / 2, p1[1] + ny * k * w1 / 2],
+    [mid[0] + nx * k * wm / 2, mid[1] + ny * k * wm / 2],
+    [p2[0] + nx * k * w2 / 2, p2[1] + ny * k * w2 / 2]
+  ];
+  return side(1).concat(side(-1).reverse());
+}
+
+// Curva fechada suave passando perto dos pontos (quadráticas entre os pontos médios).
+function pencilClosedPath(pts){
+  const n = pts.length;
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const f = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  let d = 'M' + f(mid(pts[0], pts[1]));
+  for (let i = 1; i <= n; i++){
+    d += 'Q' + f(pts[i % n]) + ' ' + f(mid(pts[i % n], pts[(i + 1) % n]));
+  }
+  return d + 'Z';
+}
+
+// Símbolo "X" ou "O" (SVG 100x100, cor = currentColor). seed: qualquer valor estável (ex.: índice da casa).
+function pencilSymbol(kind, seed){
+  const rnd = pencilRng(kind + ':' + seed + ':' + pencilSalt);
+  const svg = document.createElementNS(PENCIL_NS, 'svg');
+  svg.setAttribute('class', 'sym');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('aria-hidden', 'true');
+  const g = document.createElementNS(PENCIL_NS, 'g');
+  g.setAttribute('transform', 'translate(' + pencilSpan(rnd, -2, 2).toFixed(1) + ' ' + pencilSpan(rnd, -2, 2).toFixed(1) +
+    ') rotate(' + pencilSpan(rnd, -5, 5).toFixed(1) + ' 50 50)');
+  const shape = document.createElementNS(PENCIL_NS, kind === 'X' ? 'g' : 'path');
+  if (kind === 'X'){
+    const j = () => pencilSpan(rnd, -3.5, 3.5);
+    [[[20, 20], [80, 80]], [[80, 20], [20, 80]]].forEach(([a, b], k) => {
+      const flip = rnd() < 0.5;
+      const w1 = pencilSpan(rnd, 10.5, 13), w2 = pencilSpan(rnd, 6.5, 9);
+      const pts = pencilStroke([a[0] + j(), a[1] + j()], [b[0] + j(), b[1] + j()],
+        flip ? w2 : w1, flip ? w1 : w2, pencilSpan(rnd, -1.6, 1.6));
+      const poly = document.createElementNS(PENCIL_NS, 'polygon');
+      poly.setAttribute('points', pencilFmt(pts));
+      shape.appendChild(poly);
+    });
+  } else {
+    const N = 28, rx = pencilSpan(rnd, 32, 36), ry = pencilSpan(rnd, 32, 36);
+    const ph1 = rnd() * 6.28, ph2 = rnd() * 6.28, ph3 = rnd() * 6.28, tilt = rnd() * 6.28;
+    const base = pencilSpan(rnd, 8, 9.8), thick = pencilSpan(rnd, 0.18, 0.28);
+    const outer = [], inner = [];
+    for (let i = 0; i < N; i++){
+      const a = i / N * 6.2832;
+      const wob = 1 + 0.035 * Math.sin(2 * a + ph1) + 0.025 * Math.sin(3 * a + ph2);
+      const t = base * (1 + thick * Math.sin(a - tilt + ph3 * 0.2));
+      outer.push([50 + Math.cos(a) * rx * wob, 50 + Math.sin(a) * ry * wob]);
+      inner.push([50 + Math.cos(a) * (rx * wob - t), 50 + Math.sin(a) * (ry * wob - t)]);
+    }
+    shape.setAttribute('d', pencilClosedPath(outer) + pencilClosedPath(inner.reverse()));
+    shape.setAttribute('fill-rule', 'evenodd');
+  }
+  shape.setAttribute('fill', 'currentColor');
+  shape.setAttribute('stroke', 'currentColor');
+  shape.setAttribute('stroke-width', '1.4');
+  shape.setAttribute('stroke-linejoin', 'round');
+  g.appendChild(shape);
+  svg.appendChild(g);
+  return svg;
+}
+
+// Linha de vitória a lápis dentro de um <svg viewBox="0 0 100 100">: trapézio levemente inclinado,
+// com um "revelar" animado (máscara) no lugar da animação do traço reto.
+function pencilWinLine(svg, c, color, seed){
+  const rnd = pencilRng('line:' + seed + ':' + pencilSalt);
+  const dx = c.x2 - c.x1, dy = c.y2 - c.y1;
+  const len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  const end = (x, y, sgn) => {
+    const off = pencilSpan(rnd, -1.5, 1.5), al = pencilSpan(rnd, -1.5, 1.5) * sgn;
+    return [x + nx * off + ux * al, y + ny * off + uy * al];
+  };
+  const p1 = end(c.x1, c.y1, -1), p2 = end(c.x2, c.y2, 1);
+  const thick = pencilSpan(rnd, 3.8, 4.6), thin = pencilSpan(rnd, 2.2, 3.0);
+  const flip = rnd() < 0.5;
+  const pts = pencilStroke(p1, p2, flip ? thin : thick, flip ? thick : thin, pencilSpan(rnd, -0.8, 0.8));
+  const id = 'wl' + (++pencilMaskId);
+  const mask = document.createElementNS(PENCIL_NS, 'mask');
+  mask.setAttribute('id', id);
+  mask.setAttribute('maskUnits', 'userSpaceOnUse');
+  ['x', 'y'].forEach((k) => mask.setAttribute(k, '-20'));
+  ['width', 'height'].forEach((k) => mask.setAttribute(k, '140'));
+  const reveal = document.createElementNS(PENCIL_NS, 'line');
+  reveal.setAttribute('class', 'wl-reveal');
+  reveal.setAttribute('x1', c.x1); reveal.setAttribute('y1', c.y1);
+  reveal.setAttribute('x2', c.x2); reveal.setAttribute('y2', c.y2);
+  mask.appendChild(reveal);
+  svg.appendChild(mask);
+  const poly = document.createElementNS(PENCIL_NS, 'polygon');
+  poly.setAttribute('points', pencilFmt(pts));
+  poly.style.fill = color;
+  poly.style.stroke = color;
+  poly.setAttribute('stroke-width', '1');
+  poly.setAttribute('stroke-linejoin', 'round');
+  poly.setAttribute('mask', 'url(#' + id + ')');
+  svg.appendChild(poly);
+}
+
+// Selo: contorno do círculo de fundo meio torto (o símbolo por cima não muda). Devolve um border-radius.
+function pencilBlob(seed){
+  const rnd = pencilRng('blob:' + seed + ':' + pencilSalt);
+  const r = () => Math.round(pencilSpan(rnd, 40, 60)) + '%';
+  return r() + ' ' + r() + ' ' + r() + ' ' + r() + ' / ' + r() + ' ' + r() + ' ' + r() + ' ' + r();
+}
+
+// Barra de vantagem em trapézio irregular: uma ponta mais larga que a outra e laterais levemente tortas
+// (recorte em %, valendo para a barra em pé e para a deitada do celular), borda inclinada entre X e O
+// e linha do meio torta. Sorteado por partida.
+function pencilApplyBarShape(){
+  const bar = document.getElementById('evalBar');
+  if (!bar) return;
+  const rnd = pencilRng('bar:' + pencilSalt);
+  const sgn = () => (rnd() < 0.5 ? -1 : 1);
+  // [inicio, meio, fim] de uma lateral: uma ponta quase rente, a outra afastada
+  const side = () => {
+    const near = pencilSpan(rnd, 0, 3), far = pencilSpan(rnd, 8, 14), flip = rnd() < 0.5;
+    const a = flip ? far : near, b = flip ? near : far;
+    return [a, (a + b) / 2 + pencilSpan(rnd, -2, 2), b];
+  };
+  const L = side(), R = side(), T = side(), B = side();
+  const f = (n) => n.toFixed(1);
+  bar.style.setProperty('--clip-v', 'polygon(' + f(L[0]) + '% 0,' + f(100 - R[0]) + '% 0,' + f(100 - R[1]) + '% 50%,' +
+    f(100 - R[2]) + '% 100%,' + f(L[2]) + '% 100%,' + f(L[1]) + '% 50%)');
+  bar.style.setProperty('--clip-h', 'polygon(0 ' + f(T[0]) + '%,50% ' + f(T[1]) + '%,100% ' + f(T[2]) + '%,100% ' +
+    f(100 - B[2]) + '%,50% ' + f(100 - B[1]) + '%,0 ' + f(100 - B[0]) + '%)');
+  const near = pencilSpan(rnd, 0, 1), far = pencilSpan(rnd, 3, 5), flip = rnd() < 0.5;
+  bar.style.setProperty('--ta', (flip ? far : near).toFixed(1) + 'px');
+  bar.style.setProperty('--tb', (flip ? near : far).toFixed(1) + 'px');
+  bar.style.setProperty('--mid-rot', (sgn() * pencilSpan(rnd, 3, 6)).toFixed(1) + 'deg');
+}
+pencilApplyBarShape();
+
+// Grade grande (#): 4 traços de lápis, cada um um trapézio um pouco inclinado e com a espessura variando,
+// sorteados por partida. Cada traço é uma <div> (posição em CSS, forma em clip-path), recriada a cada desenho do tabuleiro.
+function pencilGridLines(boardEl){
+  const rnd = pencilRng('grid:' + pencilSalt);
+  const W = 12, C = W / 2; // largura da faixa (px) e seu centro
+  ['p1', 'p2'].forEach((pos) => ['v', 'h'].forEach((dir) => {
+    const t0 = pencilSpan(rnd, 1.3, 2.7), t1 = Math.max(1.3, Math.min(2.7, t0 + (rnd() < 0.5 ? -1 : 1) * pencilSpan(rnd, 0.6, 1.2)));
+    const c0 = pencilSpan(rnd, -2.4, 2.4), c1 = pencilSpan(rnd, -2.4, 2.4);
+    const cm = (c0 + c1) / 2 + pencilSpan(rnd, -0.9, 0.9), tm = (t0 + t1) / 2 + pencilSpan(rnd, -0.3, 0.3);
+    const x = (v) => (v / W * 100).toFixed(1) + '%';
+    const A = [[0, c0, t0], [50, cm, tm], [100, c1, t1]]; // [posição ao longo (%), desvio (px), meia espessura (px)]
+    const pt = (u, off) => (dir === 'v' ? x(off) + ' ' + u + '%' : u + '% ' + x(off));
+    const pts = A.map(([u, c, t]) => pt(u, C + c - t)).concat(A.slice().reverse().map(([u, c, t]) => pt(u, C + c + t)));
+    const el = document.createElement('div');
+    el.className = 'grid-line ' + dir + ' ' + pos;
+    el.style.clipPath = 'polygon(' + pts.join(',') + ')';
+    boardEl.appendChild(el);
+  }));
+}

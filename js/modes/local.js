@@ -21,6 +21,7 @@ let localRevealTimer = null;
 function startLocalGame(seriesEnabled, chaosEnabled, timeControl, players, xPerson){
   stopBot();
   exitReview();
+  pencilNewSalt();
   localMoves = [];
   localChaos = !!chaosEnabled;
   localTime = timeControl || 0;
@@ -179,6 +180,7 @@ function handleLocalSeriesProgress(){
       // Os símbolos alternam a cada novo jogo da série.
       localSeries.xPerson = otherPerson(localSeries.xPerson);
       showNotification(t('notif.swap.title'), t('notif.swap.body', { name: escapeHtml(localSeries.players[localSeries.xPerson]) }));
+      pencilNewSalt();
       localState = emptyGameState(localTime);
       localMoves = [];
       localSDNotified = false;

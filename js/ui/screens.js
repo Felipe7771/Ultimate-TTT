@@ -35,11 +35,16 @@ function renderMenuDeco(){
     for (let c = 0; c < 9; c++){
       const v = put[q * 9 + c];
       html += '<div class="cell' + (v ? ' filled ' + v.toLowerCase() : '') + '" data-num="' + (c + 1) + '"' +
-        (c === 6 ? ' data-quad="' + QUADRANT_LETTERS[q].toUpperCase() + '"' : '') + '>' + (v || '') + '</div>';
+        (c === 6 ? ' data-quad="' + QUADRANT_LETTERS[q].toUpperCase() + '"' : '') + '></div>';
     }
     html += '</div>';
   }
   el.innerHTML = html + '</div>';
+  pencilGridLines(el.querySelector('.board'));
+  el.querySelectorAll('.quadrant').forEach((qEl, q) => qEl.querySelectorAll('.cell').forEach((cEl, c) => {
+    const v = put[q * 9 + c];
+    if (v) cEl.appendChild(pencilSymbol(v, q * 9 + c));
+  }));
   });
 }
 renderMenuDeco();
