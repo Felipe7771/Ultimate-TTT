@@ -53,6 +53,7 @@ function startLocalGame(seriesEnabled, chaosEnabled, timeControl, players, xPers
   };
   showScreen('game');
   renderGame(localState, localCtx());
+  playSound('entrance'); // abertura de jogo (local e Bigold)
 }
 
 // Aplica uma jogada no estado local (de uma pessoa ou do bot).
@@ -77,6 +78,9 @@ function playLocalMove(q, c){
       impostorArmed = false;
       applyMove(localState, q, c, movingPlayer, chaosOpts);
       localMoves.push(q * 9 + c);
+      // Som: ponto (algum quadrante passou a ser de X ou O; empate não conta) ou lance comum.
+      const scoredPoint = localState.quadrantStatus.some((st, i) => (st === 'X' || st === 'O') && beforeSnap.quadrantStatus[i] === null);
+      playSound(scoredPoint ? 'point' : 'move');
       // Avaliação de jogada fica desligada no Modo Caos (o avaliador não
       // conhece as táticas novas). Roda logo depois da jogada aparecer.
       if (!localChaos){
@@ -97,6 +101,7 @@ function playLocalMove(q, c){
         localRevealTimer = setTimeout(() => {
           localEndgameRevealed = true;
           renderGame(localState, localCtx());
+          playSound('end'); // fim de jogo: junto com o resumo, depois do som do último lance
         }, ENDGAME_REVEAL_DELAY_MS);
       } else {
         renderGame(localState, localCtx());
@@ -154,6 +159,7 @@ function localTimeout(){
   impostorArmed = false;
   localEndgameRevealed = true;
   renderGame(localState, localCtx());
+  playSound('end'); // fim por tempo
   if (localSeries.enabled && !localSeries.winner) handleLocalSeriesProgress();
 }
 
@@ -190,6 +196,7 @@ function handleLocalSeriesProgress(){
       resetEvalBar();
       clearMarks();
       renderGame(localState, localCtx());
+      playSound('entrance'); // abertura do próximo jogo da série
       return;
     }
     localSeriesStatusText = t(labelKey, { s: secondsLeft });
