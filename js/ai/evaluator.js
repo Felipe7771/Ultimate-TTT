@@ -381,7 +381,20 @@ function pathScores(state, path){
   });
 }
 
+// Explicação completa: a sequência prevista (explainMoveCore) + o porquê em palavras (reasons.js).
 function explainMove(beforeState, q, c, player, label, pre){
+  const result = explainMoveCore(beforeState, q, c, player, label, pre);
+  result.why = '';
+  try {
+    const cands = pre ? pre.cands : evalCandidates(beforeState, player, evalLegalMoves(beforeState));
+    result.why = explainWhy(beforeState, q, c, player, label, cands, pre ? pre.cache : {});
+  } catch (err){
+    console.error('Falha ao montar o porquê da jogada:', err);
+  }
+  return result;
+}
+
+function explainMoveCore(beforeState, q, c, player, label, pre){
   const result = { path: [], arrows: [], best: null, alt: null, events: 0, seq: '', text: '' };
   if (!label || label === 'safe' || label === 'forced') return result;
   const opp = evalOther(player);

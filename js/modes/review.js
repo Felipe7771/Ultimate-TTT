@@ -95,9 +95,14 @@ function computeReviewStep(step){
       console.error('Falha ao explicar a jogada:', err);
     }
     if (ev.expl){
+      // Com sequência de pontos, a descrição é a da sequência. Sem ela, entra o PORQUÊ (reasons.js);
+      // só se nenhum motivo for confirmado cai na frase da vantagem.
       ev.desc = ev.expl.text;
-      if (REVIEW_ADV_LABELS.indexOf(ev.label) >= 0 && ev.expl.events === 0){
-        ev.desc = [advantageSentence(step, ev), ev.expl.text].filter(Boolean).join(' ');
+      const noSequence = ev.expl.events === 0;
+      if (noSequence && (REVIEW_ADV_LABELS.indexOf(ev.label) >= 0 || ev.label === 'bad' || ev.label === 'neutral')){
+        const why = ev.expl.why;
+        const fallback = !why && REVIEW_ADV_LABELS.indexOf(ev.label) >= 0 ? advantageSentence(step, ev) : '';
+        ev.desc = [ev.expl.text, why, fallback].filter(Boolean).join(' ');
       }
     }
   }
