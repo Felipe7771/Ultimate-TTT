@@ -382,12 +382,21 @@ function pathScores(state, path){
 }
 
 // Explicação completa: a sequência prevista (explainMoveCore) + o porquê em palavras (reasons.js).
+const EXPLAIN_BEST_GAIN = 0.1; // vantagem mínima para marcar a melhor jogada quando o lance é só Decente
 function explainMove(beforeState, q, c, player, label, pre){
   const result = explainMoveCore(beforeState, q, c, player, label, pre);
   result.why = '';
+  result.whyMarks = null;
   try {
-    const cands = pre ? pre.cands : evalCandidates(beforeState, player, evalLegalMoves(beforeState));
-    result.why = explainWhy(beforeState, q, c, player, label, cands, pre ? pre.cache : {});
+    if (label === 'forced'){
+      result.why = t('why.forced');
+      result.whyMarks = { rings: [], arrows: [], paints: [] };
+    } else if (label){
+      const cands = pre ? pre.cands : evalCandidates(beforeState, player, evalLegalMoves(beforeState));
+      const w = explainWhy(beforeState, q, c, player, label, cands, pre ? pre.cache : {}, result.best ? result.best.i : null);
+      result.why = w.text;
+      result.whyMarks = w.marks;
+    }
   } catch (err){
     console.error('Falha ao montar o porquê da jogada:', err);
   }
@@ -471,9 +480,7 @@ function explainMoveCore(beforeState, q, c, player, label, pre){
     result.alt = {
       i: x.q * 9 + x.c, label: lbl, path: p, arrows: buildArrows(x.q, x.c, p).arrows,
       move: names[0],
-      // detalhe da seção "Melhor lance": a sequência ou, sem ela, o que o lance faz
-      detail: p.length ? names.join(', ')
-        : closes ? t('best.closes', { q: quadrantName(x.q) }) : t('best.advantage')
+      detail: names.join(', ') // percurso mostrado pelo botão "Melhor lance" (só existe com sequência)
     };
   };
 
@@ -485,6 +492,10 @@ function explainMoveCore(beforeState, q, c, player, label, pre){
       result.best = { i: hit.x.q * 9 + hit.x.c, color: 'cyan', dashed: true };
       result.text = t(hit.label === 'brilliant' ? 'expl.hadBrilliant' : 'expl.hadGood');
       attachAlt(hit.x, hit.label);
+    } else if (byVal[0] && byVal[0].val >= me.val + EXPLAIN_BEST_GAIN){
+      // sem Ótima/Brilhante, mas havia uma jogada claramente melhor: o anel tracejado também a mostra
+      result.best = { i: byVal[0].q * 9 + byVal[0].c, color: player === 'X' ? 'red' : 'blue', dashed: true };
+      attachAlt(byVal[0], classify(byVal[0]).label);
     }
     return result;
   }

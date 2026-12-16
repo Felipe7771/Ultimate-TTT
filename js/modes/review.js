@@ -72,19 +72,6 @@ function startReviewLoading(){
   setTimeout(tick, 60); // deixa o desfoque aparecer antes do primeiro cálculo
 }
 
-const REVIEW_ADV_LABELS = ['good', 'brilliant', 'terrible'];
-function formatAdvantage(x){
-  if (Math.abs(x) < 0.05) return '0' + t('num.decimal') + '0';
-  return (x > 0 ? '+' : '\u2212') + Math.abs(x).toFixed(1).replace('.', t('num.decimal'));
-}
-// Lance Ótimo/Brilhante/Erro sem pontos na sequência: explica só pela vantagem (do ponto de vista de quem jogou).
-function advantageSentence(step, ev){
-  const sg = ev.player === 'X' ? 1 : -1;
-  const from = sg * review.bars[step - 1].v, to = sg * review.bars[step].v, d = to - from;
-  const key = Math.abs(d) < 0.05 ? 'expl.adv.same' : d > 0 ? 'expl.adv.up' : 'expl.adv.down';
-  return t(key, { p: ev.player, from: formatAdvantage(from), to: formatAdvantage(to) });
-}
-
 function computeReviewStep(step){
   const ev = reviewEval(step);
   review.bars[step] = advantageValue(review.states[step], true);
@@ -95,15 +82,10 @@ function computeReviewStep(step){
       console.error('Falha ao explicar a jogada:', err);
     }
     if (ev.expl){
-      // Com sequência de pontos, a descrição é a da sequência. Sem ela, entra o PORQUÊ (reasons.js);
-      // só se nenhum motivo for confirmado cai na frase da vantagem.
-      ev.desc = ev.expl.text;
-      const noSequence = ev.expl.events === 0;
-      if (noSequence && (REVIEW_ADV_LABELS.indexOf(ev.label) >= 0 || ev.label === 'bad' || ev.label === 'neutral')){
-        const why = ev.expl.why;
-        const fallback = !why && REVIEW_ADV_LABELS.indexOf(ev.label) >= 0 ? advantageSentence(step, ev) : '';
-        ev.desc = [ev.expl.text, why, fallback].filter(Boolean).join(' ');
-      }
+      // Com sequência de pontos, a descrição é a da sequência; sem ela, o PORQUÊ (reasons.js), que nunca vem vazio.
+      // A vantagem em números fica por conta da barra.
+      ev.desc = ev.expl.events > 0 ? ev.expl.text : [ev.expl.text, ev.expl.why].filter(Boolean).join(' ');
+      if (!ev.desc) ev.desc = t('why.plain', { q: quadrantName(ev.q) });
     }
   }
   ev.dbg.pre = null; // libera a busca guardada
@@ -128,8 +110,8 @@ function updateReviewCard(){
 // Seção do melhor lance: só existe quando há uma jogada melhor; o conteúdo aparece com o olho aberto.
 function updateBestCard(ev){
   const card = document.getElementById('rnBestCard');
-  const alt = ev && ev.label && ev.expl && ev.expl.alt;
-  card.hidden = !alt;
+  const alt = ev && ev.label && ev.expl && ev.expl.alt && ev.expl.alt.path.length ? ev.expl.alt : null;
+  card.hidden = !alt; // sem percurso para mostrar, nem o botão aparece
   if (!alt) return;
   const show = review.showBest;
   card.className = 'rn-card rn-bestcard v-' + ev.label;
@@ -145,13 +127,23 @@ function applyReviewMarks(){
   const expl = ev && ev.expl;
   if (expl){
     const ring = (q, c, p) => ({ i: q * 9 + c, color: p === 'X' ? 'red' : 'blue' });
-    if (review.showBest && expl.alt){
-      const rings = [{ ...expl.best }].concat(expl.alt.path.map(([q, c, p]) => ring(q, c, p)));
-      if (rings.length || expl.alt.arrows.length) autoMarks = { rings, arrows: expl.alt.arrows };
+    // O anel tracejado da melhor jogada fica sempre no mapa.
+    const rings = expl.best ? [{ ...expl.best }] : [];
+    let arrows = [], paints = [];
+    if (review.showBest && expl.alt && expl.alt.path.length){
+      // olho aberto: percurso do melhor lance no lugar das marcações do lance jogado
+      expl.alt.path.forEach(([q, c, p]) => rings.push(ring(q, c, p)));
+      arrows = expl.alt.arrows;
     } else {
-      const rings = expl.path.map(([q, c, p]) => ring(q, c, p));
-      if (rings.length || expl.arrows.length) autoMarks = { rings, arrows: expl.arrows };
+      expl.path.forEach(([q, c, p]) => rings.push(ring(q, c, p)));
+      arrows = expl.arrows.slice();
+      if (expl.events === 0 && expl.whyMarks){ // sem sequência: desenha o motivo escrito
+        expl.whyMarks.rings.forEach((r) => rings.push(r));
+        expl.whyMarks.arrows.forEach((a) => arrows.push(a));
+        paints = expl.whyMarks.paints;
+      }
     }
+    if (rings.length || arrows.length || paints.length) autoMarks = { rings, arrows, paints };
   }
   drawMarks();
 }

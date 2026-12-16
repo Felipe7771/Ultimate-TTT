@@ -66,6 +66,20 @@ function drawMarkRing(ctr, color, opacity, dashed, outer){
   if (dashed) ring.setAttribute('stroke-dasharray', (ctr.s * 0.17) + ' ' + (ctr.s * 0.14));
 }
 
+// Quadrante pintado (explicações da revisão): danger = alerta, good = favorável, soft = só destaque.
+const MARK_PAINT = { danger: '#e8a317', good: '#2f8f3a', soft: '#8a8478' };
+function drawMarkPaint(m){
+  const qEl = boardEl.children[m.q];
+  if (!qEl) return;
+  const wr = boardWrap.getBoundingClientRect(), r = qEl.getBoundingClientRect();
+  const col = MARK_PAINT[m.kind] || MARK_PAINT.soft;
+  markSvgEl('rect', {
+    x: r.left - wr.left + 1, y: r.top - wr.top + 1, width: r.width - 2, height: r.height - 2, rx: 4,
+    fill: col, 'fill-opacity': m.kind === 'soft' ? 0.14 : 0.24, stroke: col, 'stroke-opacity': 0.75,
+    'stroke-width': Math.max(2, r.width * 0.015)
+  }, markSvg);
+}
+
 function drawMarkArrow(a, b, color, opacity){
   const dx = b.x - a.x, dy = b.y - a.y;
   const len = Math.hypot(dx, dy);
@@ -95,6 +109,7 @@ function drawMarks(){
   const ctr = (markDrag && markDrag.centers) || markCenters();
   if (!ctr) return;
   if (autoMarks){
+    (autoMarks.paints || []).forEach(drawMarkPaint);
     autoMarks.arrows.forEach((m) => drawMarkArrow(ctr[m.from], ctr[m.to], 'green', 0.6));
     autoMarks.rings.forEach((m) => drawMarkRing(ctr[m.i], m.color, 0.95, m.dashed, m.outer));
   }
