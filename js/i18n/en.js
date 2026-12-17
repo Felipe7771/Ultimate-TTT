@@ -1,6 +1,6 @@
 /*
  * Textos em English. Para adicionar um idioma: copie este arquivo, traduza os valores
- * e registre o idioma em i18n.js (LANGUAGES) e em ui/language.js (lista do menu).
+ * e registre o idioma em i18n.js (LANGUAGES) e em ui/settings.js (lista do painel).
  */
 
 I18N.en = {
@@ -9,7 +9,7 @@ I18N.en = {
   "app.title": "Ultimate Tic-Tac-Toe — Command Table",
   "theme.light": "Use light mode",
   "theme.dark": "Use dark mode",
-  "menu.version": "current version: 1.v23.c00 (offline)",
+  "menu.version": "current version: 1.v24.c00 (offline)",
   "menu.series.b": "Best of 3",
   "menu.series.rest": "(first to win 2 games takes the series)",
   "menu.chaos.b": "Chaos Mode",
@@ -142,6 +142,17 @@ I18N.en = {
   "why.betterExists": "There was a better move, marked with the dashed ring.",
   "why.allBad": "Every alternative was also bad in this position.",
   "why.forced": "It was the only possible move.",
+  "settings.title": "Customize",
+  "settings.close": "Close",
+  "settings.language": "Language",
+  "settings.icons": "Icons",
+  "settings.colors": "Colors",
+  "settings.preview": "Preview",
+  "icons.classic": "O × X",
+  "icons.shapes": "Square × Triangle",
+  "palette.default": "Blue × Red",
+  "palette.green": "Light green × Orange-yellow",
+  "palette.pink": "Pink × Dark blue",
   "best.title": "Best move: {move}",
   "best.hidden": "Show best move",
   "expl.hadBrilliant": "There was a Brilliant move.",

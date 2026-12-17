@@ -20,6 +20,7 @@ function renderGame(state, ctx){
   scoreOEl.textContent = state.scores.O;
   labelXEl.textContent = ctx.names.X;
   labelOEl.textContent = ctx.names.O;
+  pencilRefreshScoreMarks();
   scoreCardX.classList.toggle('active-x', !state.gameOver && state.currentPlayer === 'X');
   scoreCardO.classList.toggle('active-o', !state.gameOver && state.currentPlayer === 'O');
 

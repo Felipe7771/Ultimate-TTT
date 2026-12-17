@@ -61,7 +61,7 @@ function markSvgEl(name, attrs, parent){
 function drawMarkRing(ctr, color, opacity, dashed, outer){
   const ring = markSvgEl('circle', {
     cx: ctr.x, cy: ctr.y, r: ctr.s * (outer ? 0.54 : 0.4), fill: 'none',
-    stroke: MARK_COLORS[color], 'stroke-width': ctr.s * 0.09, opacity: opacity
+    stroke: MARK_COLORS[color] || color, 'stroke-width': ctr.s * 0.09, opacity: opacity
   }, markSvg);
   if (dashed) ring.setAttribute('stroke-dasharray', (ctr.s * 0.17) + ' ' + (ctr.s * 0.14));
 }
@@ -92,12 +92,12 @@ function drawMarkArrow(a, b, color, opacity){
   const g = markSvgEl('g', { opacity: opacity }, markSvg);
   markSvgEl('line', {
     x1: a.x + ux * s * 0.18, y1: a.y + uy * s * 0.18, x2: baseX + ux * 1, y2: baseY + uy * 1,
-    stroke: MARK_COLORS[color], 'stroke-width': width, 'stroke-linecap': 'butt'
+    stroke: MARK_COLORS[color] || color, 'stroke-width': width, 'stroke-linecap': 'butt'
   }, g);
   const px = -uy * headWidth / 2, py = ux * headWidth / 2;
   markSvgEl('polygon', {
     points: tipX + ',' + tipY + ' ' + (baseX + px) + ',' + (baseY + py) + ' ' + (baseX - px) + ',' + (baseY - py),
-    fill: MARK_COLORS[color]
+    fill: MARK_COLORS[color] || color
   }, g);
 }
 
@@ -111,7 +111,10 @@ function drawMarks(){
   if (autoMarks){
     (autoMarks.paints || []).forEach(drawMarkPaint);
     autoMarks.arrows.forEach((m) => drawMarkArrow(ctr[m.from], ctr[m.to], 'green', 0.6));
-    autoMarks.rings.forEach((m) => drawMarkRing(ctr[m.i], m.color, 0.95, m.dashed, m.outer));
+    // anéis automáticos: vermelho/azul = X/O, então acompanham as cores escolhidas no painel de personalização
+    const cs = getComputedStyle(document.documentElement);
+    const playerColor = (c) => (c === 'red' ? cs.getPropertyValue('--x-color').trim() : c === 'blue' ? cs.getPropertyValue('--o-color').trim() : c) || c;
+    autoMarks.rings.forEach((m) => drawMarkRing(ctr[m.i], playerColor(m.color), 0.95, m.dashed, m.outer));
   }
   marks.arrows.forEach((m) => drawMarkArrow(ctr[m.from], ctr[m.to], m.color, 0.8));
   marks.rings.forEach((m) => drawMarkRing(ctr[m.i], m.color, 0.85));

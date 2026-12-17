@@ -59,9 +59,33 @@ function pencilClosedPath(pts){
   return d + 'Z';
 }
 
-// Símbolo "X" ou "O" (SVG 100x100, cor = currentColor). seed: qualquer valor estável (ex.: índice da casa).
-function pencilSymbol(kind, seed){
-  const rnd = pencilRng(kind + ':' + seed + ':' + pencilSalt);
+// Estilo dos ícones (painel de personalização): 'classic' = O e X; 'shapes' = quadrado (no lugar do O) e triângulo (no lugar do X).
+function pencilIconStyle(){ return document.documentElement.dataset.icons === 'shapes' ? 'shapes' : 'classic'; }
+function pencilShapeOf(kind, style){
+  if (style === 'shapes') return kind === 'X' ? 'triangle' : 'square';
+  return kind === 'X' ? 'cross' : 'circle';
+}
+// Contorno vazado de polígono (quadrado/triângulo): o de dentro é o de fora encolhido em direção ao centro,
+// com espessura que varia de canto a canto (traço de lápis).
+function pencilHollowPolygon(rnd, corners, center, inradius, base, thick){
+  const f = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  const jit = (p, k) => [p[0] + pencilSpan(rnd, -k, k), p[1] + pencilSpan(rnd, -k, k)];
+  const ph = rnd() * 6.28;
+  const outer = corners.map((p) => jit(p, 2.4));
+  const inner = corners.map((p, i) => {
+    const t = base * (1 + thick * Math.sin(i * 1.9 + ph));
+    const k = (inradius - t) / inradius;
+    return jit([center[0] + (p[0] - center[0]) * k, center[1] + (p[1] - center[1]) * k], 1.2);
+  });
+  const path = (pts) => 'M' + pts.map(f).join('L') + 'Z';
+  return path(outer) + path(inner);
+}
+
+// Símbolo do jogador "X" ou "O" (SVG 100x100, cor = currentColor); o desenho depende do estilo de ícones.
+// seed: qualquer valor estável (ex.: índice da casa). style: opcional (pré-visualização); padrão = o escolhido.
+function pencilSymbol(kind, seed, style){
+  const shapeName = pencilShapeOf(kind, style || pencilIconStyle());
+  const rnd = pencilRng(kind + ':' + seed + ':' + pencilSalt + (shapeName === 'cross' || shapeName === 'circle' ? '' : ':' + shapeName));
   const svg = document.createElementNS(PENCIL_NS, 'svg');
   svg.setAttribute('class', 'sym');
   svg.setAttribute('viewBox', '0 0 100 100');
@@ -69,8 +93,8 @@ function pencilSymbol(kind, seed){
   const g = document.createElementNS(PENCIL_NS, 'g');
   g.setAttribute('transform', 'translate(' + pencilSpan(rnd, -2, 2).toFixed(1) + ' ' + pencilSpan(rnd, -2, 2).toFixed(1) +
     ') rotate(' + pencilSpan(rnd, -5, 5).toFixed(1) + ' 50 50)');
-  const shape = document.createElementNS(PENCIL_NS, kind === 'X' ? 'g' : 'path');
-  if (kind === 'X'){
+  const shape = document.createElementNS(PENCIL_NS, shapeName === 'cross' ? 'g' : 'path');
+  if (shapeName === 'cross'){
     const j = () => pencilSpan(rnd, -3.5, 3.5);
     [[[20, 20], [80, 80]], [[80, 20], [20, 80]]].forEach(([a, b], k) => {
       const flip = rnd() < 0.5;
@@ -81,6 +105,17 @@ function pencilSymbol(kind, seed){
       poly.setAttribute('points', pencilFmt(pts));
       shape.appendChild(poly);
     });
+  } else if (shapeName === 'square'){
+    const h = pencilSpan(rnd, 29, 33);
+    const corners = [[50 - h, 50 - h], [50 + h, 50 - h], [50 + h, 50 + h], [50 - h, 50 + h]];
+    shape.setAttribute('d', pencilHollowPolygon(rnd, corners, [50, 50], h, pencilSpan(rnd, 8.5, 10.2), pencilSpan(rnd, 0.16, 0.26)));
+    shape.setAttribute('fill-rule', 'evenodd');
+  } else if (shapeName === 'triangle'){
+    const s = pencilSpan(rnd, 72, 78), hgt = s * 0.866;
+    const top = 50 - hgt * 0.62, bot = top + hgt; // centraliza o triângulo no quadro
+    const corners = [[50, top], [50 + s / 2, bot], [50 - s / 2, bot]];
+    shape.setAttribute('d', pencilHollowPolygon(rnd, corners, [50, top + hgt * 2 / 3], s * 0.2887, pencilSpan(rnd, 8.5, 10), pencilSpan(rnd, 0.16, 0.26)));
+    shape.setAttribute('fill-rule', 'evenodd');
   } else {
     const N = 28, rx = pencilSpan(rnd, 32, 36), ry = pencilSpan(rnd, 32, 36);
     const ph1 = rnd() * 6.28, ph2 = rnd() * 6.28, ph3 = rnd() * 6.28, tilt = rnd() * 6.28;
@@ -193,4 +228,19 @@ function pencilGridLines(boardEl){
     el.style.clipPath = 'polygon(' + pts.join(',') + ')';
     boardEl.appendChild(el);
   }));
+}
+
+// Marca do jogador nos cartões (placar e abertura do bot): a letra no estilo clássico; o símbolo desenhado nos demais.
+// Só refaz o conteúdo quando o estilo muda.
+function pencilFillMark(el, player){
+  const style = pencilIconStyle();
+  if (el.dataset.iconsApplied === style + player) return;
+  el.dataset.iconsApplied = style + player;
+  el.textContent = '';
+  if (style === 'classic') el.textContent = player;
+  else el.appendChild(pencilSymbol(player, 'mark', style));
+}
+function pencilRefreshScoreMarks(){
+  pencilFillMark(document.querySelector('.score-card.x .score-mark'), 'X');
+  pencilFillMark(document.querySelector('.score-card.o .score-mark'), 'O');
 }

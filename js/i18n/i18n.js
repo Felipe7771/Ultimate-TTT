@@ -37,7 +37,7 @@ function applyStaticI18n(){
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   if (window.refreshThemeTitle) window.refreshThemeTitle();
-  if (window.refreshLanguagePicker) window.refreshLanguagePicker();
+  if (window.refreshSettingsPanel) window.refreshSettingsPanel();
 }
 
 function setLanguage(lang){

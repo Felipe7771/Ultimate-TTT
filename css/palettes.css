@@ -1,0 +1,28 @@
+/* Pares de cores do painel de personalização: O = primeira cor do nome, X = segunda. O padrão (azul × vermelho) fica em base.css.
+   Os mesmos valores valem para os cartões de amostra do painel (.pal-opt), por isso cada regra tem dois seletores. */
+
+/* Verde claro (O) × amarelo alaranjado (X) */
+:root[data-palette="green"], .pal-opt[data-palette="green"]{
+  --o-color: #4f9a2f; --o-glow: rgba(79,154,47,0.32);
+  --x-color: #d98606; --x-glow: rgba(217,134,6,0.32);
+}
+:root[data-theme="dark"][data-palette="green"], :root[data-theme="dark"] .pal-opt[data-palette="green"]{
+  --o-color: #95df68; --o-glow: rgba(149,223,104,0.35);
+  --x-color: #ffb338; --x-glow: rgba(255,179,56,0.35);
+}
+:root[data-theme="dark"][data-palette="green"]{ --series-o: #4a8a2a; --series-x: #b4700a; }
+
+/* Rosa (O) × azul escuro (X) */
+:root[data-palette="pink"], .pal-opt[data-palette="pink"]{
+  --o-color: #d2418a; --o-glow: rgba(210,65,138,0.32);
+  --x-color: #1f3a8c; --x-glow: rgba(31,58,140,0.32);
+}
+:root[data-theme="dark"][data-palette="pink"], :root[data-theme="dark"] .pal-opt[data-palette="pink"]{
+  --o-color: #f58cc2; --o-glow: rgba(245,140,194,0.35);
+  --x-color: #7391ee; --x-glow: rgba(115,145,238,0.35);
+}
+:root[data-theme="dark"][data-palette="pink"]{ --series-o: #b3326d; --series-x: #2b4aa8; }
+
+/* Amostra do par padrão (azul × vermelho), igual em qualquer par escolhido */
+.pal-opt[data-palette="default"]{ --o-color: #2c6a86; --x-color: #b23a2e; }
+:root[data-theme="dark"] .pal-opt[data-palette="default"]{ --o-color: #62b2d4; --x-color: #ec6f60; }

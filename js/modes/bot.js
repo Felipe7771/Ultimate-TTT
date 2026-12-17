@@ -29,8 +29,8 @@ function startBotGame(){
 
   document.getElementById('versusYou').className = 'versus-side you ' + human.toLowerCase();
   document.getElementById('versusBot').className = 'versus-side bot ' + botGame.bot.toLowerCase();
-  document.getElementById('versusYouMark').textContent = human;
-  document.getElementById('versusBotMark').textContent = botGame.bot;
+  pencilFillMark(document.getElementById('versusYouMark'), human);
+  pencilFillMark(document.getElementById('versusBotMark'), botGame.bot);
   document.getElementById('versusFirst').textContent = human === 'X' ? t('versus.youFirst') : t('versus.botFirst');
   const versus = document.getElementById('versus');
   versus.classList.remove('show');

@@ -10,7 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="js/theme-init.js"></script>
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/lang.css">
+<link rel="stylesheet" href="css/palettes.css">
+<link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/chaos.css">
@@ -28,11 +29,21 @@
   <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path></svg>
   <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
 </button>
-<div class="lang-picker" id="langPicker">
-  <button class="lang-toggle" id="btnLang" type="button" aria-haspopup="menu" aria-expanded="false" title="Language" data-i18n-title="lang.title" data-i18n-aria="lang.title" aria-label="Language">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"></path></svg>
-  </button>
-  <ul class="lang-menu" id="langMenu" role="menu" hidden></ul>
+<button class="settings-toggle" id="btnSettings" type="button" aria-haspopup="dialog" aria-expanded="false" title="Customize" data-i18n-title="settings.title" data-i18n-aria="settings.title" aria-label="Customize">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+</button>
+<div class="settings-modal" id="settingsModal" hidden>
+  <div class="settings-backdrop" data-close></div>
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-head">
+      <h2 id="settingsTitle" data-i18n="settings.title">Customize</h2>
+      <button class="settings-close" id="btnSettingsClose" type="button" aria-label="Close" data-i18n-aria="settings.close">&times;</button>
+    </div>
+    <section><h3 data-i18n="settings.language">Language</h3><div class="opt-row" id="optLang" role="radiogroup" data-i18n-aria="settings.language"></div></section>
+    <section><h3 data-i18n="settings.icons">Icons</h3><div class="opt-row" id="optIcons" role="radiogroup" data-i18n-aria="settings.icons"></div></section>
+    <section><h3 data-i18n="settings.colors">Colors</h3><div class="opt-row" id="optColors" role="radiogroup" data-i18n-aria="settings.colors"></div></section>
+    <section><h3 data-i18n="settings.preview">Preview</h3><div class="settings-preview" id="settingsPreview"></div></section>
+  </div>
 </div>
 <script src="js/theme.js"></script>
 
@@ -51,7 +62,7 @@
 <div class="screen show" id="screen-menu">
   <div class="setup-card">
     <h1>Ultimate <i>TTT</i></h1>
-    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v23.c00 (offline)</i></p>
+    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v24.c00 (offline)</i></p>
     <label class="checkbox-row">
       <input type="checkbox" id="seriesToggleLocal">
       <b data-i18n="menu.series.b">Best of 3</b> <span data-i18n="menu.series.rest">(first to win 2 games takes the series)</span>
@@ -273,9 +284,9 @@
 <script src="js/ai/bot-engine.js"></script>
 <script src="js/ui/notifications.js"></script>
 <script src="js/ui/sound.js"></script>
-<script src="js/ui/language.js"></script>
 <script src="js/ui/pencil.js"></script>
 <script src="js/ui/screens.js"></script>
+<script src="js/ui/settings.js"></script>
 <script src="js/ui/elements.js"></script>
 <script src="js/ui/state.js"></script>
 <script src="js/ui/eval-feedback.js"></script>

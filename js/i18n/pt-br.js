@@ -1,6 +1,6 @@
 /*
  * Textos em Português (BR). Para adicionar um idioma: copie este arquivo, traduza os valores
- * e registre o idioma em i18n.js (LANGUAGES) e em ui/language.js (lista do menu).
+ * e registre o idioma em i18n.js (LANGUAGES) e em ui/settings.js (lista do painel).
  */
 
 I18N.pt = {
@@ -9,7 +9,7 @@ I18N.pt = {
   "app.title": "Ultimate Tic-Tac-Toe — Mesa de Comando",
   "theme.light": "Usar modo claro",
   "theme.dark": "Usar modo escuro",
-  "menu.version": "versão atual: 1.v23.c00 (offline)",
+  "menu.version": "versão atual: 1.v24.c00 (offline)",
   "menu.series.b": "Melhor de 3",
   "menu.series.rest": "(o primeiro a vencer 2 jogos leva a série)",
   "menu.chaos.b": "Modo Caos",
@@ -142,6 +142,17 @@ I18N.pt = {
   "why.betterExists": "Havia uma jogada melhor, marcada com o anel tracejado.",
   "why.allBad": "Todas as alternativas também eram ruins nesta posição.",
   "why.forced": "Era a única jogada possível.",
+  "settings.title": "Personalizar",
+  "settings.close": "Fechar",
+  "settings.language": "Idioma",
+  "settings.icons": "Ícones",
+  "settings.colors": "Cores",
+  "settings.preview": "Pré-visualização",
+  "icons.classic": "O × X",
+  "icons.shapes": "Quadrado × Triângulo",
+  "palette.default": "Azul × Vermelho",
+  "palette.green": "Verde claro × Amarelo alaranjado",
+  "palette.pink": "Rosa × Azul escuro",
   "best.title": "Melhor lance: {move}",
   "best.hidden": "Ver melhor lance",
   "expl.hadBrilliant": "Havia uma jogada Brilhante.",

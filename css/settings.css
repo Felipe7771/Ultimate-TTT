@@ -1,0 +1,53 @@
+/* Painel de personalização (idioma, ícones e cores): botão no menu e janela com as opções. */
+
+.settings-toggle{
+  display:none; position:absolute; top: 2px; right: 40px; z-index: 50;
+  width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  align-items:center; justify-content:center;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line-soft); cursor: pointer;
+}
+body:has(#screen-menu.show) .settings-toggle{ display:flex; }
+.settings-toggle:hover{ border-color: var(--line); background: var(--hover); }
+.settings-toggle svg{ width: 16px; height: 16px; }
+
+.settings-modal{ position: fixed; inset: 0; z-index: 200; display:flex; align-items:center; justify-content:center; padding: 16px; }
+.settings-modal[hidden]{ display:none; }
+.settings-backdrop{ position:absolute; inset:0; background: rgba(20,15,8,0.45); }
+.settings-panel{
+  position:relative; width: min(520px, 100%); max-height: 100%; overflow:auto;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px 18px; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+.settings-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom: 4px; }
+.settings-head h2{ margin: 0; font: 700 20px 'Fraunces', serif; }
+.settings-close{
+  width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--line-soft);
+  background: none; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.settings-close:hover{ background: var(--hover); }
+.settings-panel section{ margin-top: 14px; }
+.settings-panel h3{ margin: 0 0 6px; font: 600 12px 'IBM Plex Sans', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.opt-row{ display:flex; flex-wrap:wrap; gap: 8px; }
+.opt{
+  flex: 1 1 140px; display:flex; flex-direction:column; align-items:center; gap: 6px; min-width: 0;
+  padding: 10px 8px; border-radius: 8px; border: 2px solid var(--line-soft); background: var(--panel-2); color: var(--text);
+  font: 500 13px 'IBM Plex Sans', system-ui, sans-serif; cursor:pointer; text-align:center;
+}
+.opt:hover{ border-color: var(--line); }
+.opt[aria-checked="true"]{ border-color: var(--text); box-shadow: 0 0 0 1px var(--text); font-weight: 600; }
+.opt-pair{ display:flex; align-items:center; gap: 8px; height: 34px; }
+.opt-pair .sym{ width: 30px; height: 30px; overflow: visible; }
+.opt-pair .sym-o{ color: var(--o-color); }
+.opt-pair .sym-x{ color: var(--x-color); }
+.opt-pair .times{ color: var(--text-muted); font-size: 13px; }
+.opt-lang{ flex-direction: row; justify-content: center; }
+/* Pré-visualização: um quadrante de amostra com as escolhas atuais */
+.settings-preview{ display:flex; justify-content:center; }
+.pv-board{
+  display:grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 132px; padding: 4px;
+  background: var(--line-soft); border-radius: 6px;
+}
+.pv-cell{ aspect-ratio: 1; background: var(--bg-2); border-radius: 3px; display:flex; align-items:center; justify-content:center; }
+.pv-cell .sym{ width: 84%; height: 84%; overflow: visible; }
+.pv-cell.o{ color: var(--o-color); }
+.pv-cell.x{ color: var(--x-color); }
