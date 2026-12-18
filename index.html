@@ -62,7 +62,7 @@
 <div class="screen show" id="screen-menu">
   <div class="setup-card">
     <h1>Ultimate <i>TTT</i></h1>
-    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v24.c00 (offline)</i></p>
+    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v25.c00 (offline)</i></p>
     <label class="checkbox-row">
       <input type="checkbox" id="seriesToggleLocal">
       <b data-i18n="menu.series.b">Best of 3</b> <span data-i18n="menu.series.rest">(first to win 2 games takes the series)</span>
@@ -178,11 +178,13 @@
             <div class="endgame-minimap" id="endgameMiniMap"></div>
             <div class="endgame-scores">
               <div class="endgame-score-item x">
+                <div class="eg-badges" id="egBadgesX"></div>
                 <span class="eg-label" id="egLabelX">X</span>
                 <span class="eg-value" id="egValueX">0</span>
               </div>
               <div class="endgame-vs">×</div>
               <div class="endgame-score-item o">
+                <div class="eg-badges" id="egBadgesO"></div>
                 <span class="eg-label" id="egLabelO">O</span>
                 <span class="eg-value" id="egValueO">0</span>
               </div>
@@ -282,11 +284,13 @@
 <script src="js/ai/evaluator.js"></script>
 <script src="js/ai/reasons.js"></script>
 <script src="js/ai/bot-engine.js"></script>
+<script src="js/ai/eval-service.js"></script>
 <script src="js/ui/notifications.js"></script>
 <script src="js/ui/sound.js"></script>
 <script src="js/ui/pencil.js"></script>
 <script src="js/ui/screens.js"></script>
 <script src="js/ui/settings.js"></script>
+<script src="js/ui/end-badges.js"></script>
 <script src="js/ui/elements.js"></script>
 <script src="js/ui/state.js"></script>
 <script src="js/ui/eval-feedback.js"></script>

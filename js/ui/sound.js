@@ -23,11 +23,18 @@ function loadSound(name){
 }
 Object.keys(SOUND_FILES).forEach((name) => { try { loadSound(name); } catch (e) { /* sem áudio */ } });
 
-// Toca o som; se o mesmo já estiver tocando (lances seguidos), toca uma cópia por cima.
+// Toca o som; se o mesmo já estiver tocando (lances seguidos), usa outra cópia já pronta (até 3 por som),
+// em vez de criar um elemento de áudio novo a cada lance.
+const SOUND_COPIES = 3;
+const soundPool = {};
 function playSound(name){
   try {
-    const base = loadSound(name);
-    const a = base.paused ? base : base.cloneNode();
+    const pool = soundPool[name] || (soundPool[name] = [loadSound(name)]);
+    let a = pool.find((x) => x.paused || x.ended);
+    if (!a){
+      if (pool.length < SOUND_COPIES){ a = pool[0].cloneNode(); pool.push(a); }
+      else a = pool[0]; // todas ocupadas: recomeça a mais antiga
+    }
     a.currentTime = 0;
     const p = a.play();
     if (p && p.catch) p.catch(() => {}); // arquivo ausente ou som bloqueado: silêncio

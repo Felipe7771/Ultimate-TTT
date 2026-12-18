@@ -17,15 +17,34 @@
 function fillBadge(el, info){
   if (info.icon) el.innerHTML = info.icon; else el.textContent = info.symbol;
 }
+// Ícones SVG dos selos (todos desenhados, sem emoji nem texto): viewBox 16x16, cor = currentColor.
+const BADGE_SVG = (inner) => '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' + inner + '</svg>';
+// Exclamação e interrogação, centradas em cx, na escala sc (as duplas usam escala menor).
+const badgeBang = (cx, sc) => '<g transform="translate(' + (8 - 8 * sc + (cx - 8)).toFixed(2) + ' ' + (8 - 8 * sc).toFixed(2) + ') scale(' + sc + ')">' +
+  '<rect x="6.8" y="1.6" width="2.4" height="8.2" rx="1.2"/><circle cx="8" cy="13.1" r="1.4"/></g>';
+const badgeQuest = (cx, sc) => '<g transform="translate(' + (8 - 8 * sc + (cx - 8)).toFixed(2) + ' ' + (8 - 8 * sc).toFixed(2) + ') scale(' + sc + ')">' +
+  '<path d="M5.2 5.6a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.4 1.1-1.4 2.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="8" cy="13.1" r="1.4"/></g>';
+const BADGE_ICONS = {
+  brilliant: BADGE_SVG(badgeBang(4.7, 0.82) + badgeBang(11.3, 0.82)),
+  good: BADGE_SVG(badgeBang(8, 1)),
+  terrible: BADGE_SVG(badgeBang(4.4, 0.84) + badgeQuest(11.6, 0.84)),
+  miss: BADGE_SVG(badgeQuest(4.7, 0.82) + badgeQuest(11.3, 0.82)),
+  bad: BADGE_SVG(badgeQuest(8, 1)),
+  neutral: BADGE_SVG('<path d="M3.3 8.6l3.1 3.1 6.3-7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
+  equal: BADGE_SVG('<rect x="3" y="4.7" width="10" height="2.2" rx="1.1"/><rect x="3" y="9.1" width="10" height="2.2" rx="1.1"/>'),
+  safe: BADGE_SVG('<path d="M8 .8c-.7 0-1.8.26-2.9.55-1.1.3-2.2.65-2.9.87a1.5 1.5 0 0 0-1 1.25c-.6 4.4.8 7.7 2.4 9.9a11.700 11.700 0 0 0 2.500 2.400c.4.27.75.48 1.050.62.28.13.58.24.83.24s.55-.11.83-.24c.3-.14.65-.35 1.050-.62a11.700 11.700 0 0 0 2.500-2.400c1.700-2.200 3-5.500 2.400-9.900a1.500 1.500 0 0 0-1-1.250c-.7-.22-1.800-.57-2.900-.87C9.800 1.060 8.700.8 8 .8"/>'),
+  forced: BADGE_SVG('<path d="M7.596 7.304a.802.802 0 0 1 0 1.392l-6.363 3.692C.713 12.69 0 12.345 0 11.692V4.308c0-.653.713-.998 1.233-.696z"/><path d="M15.596 7.304a.802.802 0 0 1 0 1.392l-6.363 3.692C8.713 12.69 8 12.345 8 11.692V4.308c0-.653.713-.998 1.233-.696z"/>')
+};
 const MOVE_EVAL_INFO = {
-  terrible: { symbol: '!?', className: 'mb-terrible', animClass: 'badge-enter-hard', labelKey: 'eval.terrible' },
-  bad: { symbol: '?', className: 'mb-bad', animClass: 'badge-enter-soft', labelKey: 'eval.bad' },
-  neutral: { symbol: '✓', className: 'mb-neutral', animClass: 'badge-enter-soft', labelKey: 'eval.neutral' },
-  safe: { symbol: '🛡', className: 'mb-safe', animClass: 'badge-enter-soft', labelKey: 'eval.safe' },
-  equal: { symbol: '=', className: 'mb-equal', animClass: 'badge-enter-soft', labelKey: 'eval.equal' },
-  good: { symbol: '!', className: 'mb-good', animClass: 'badge-enter-soft', labelKey: 'eval.good' },
-  forced: { symbol: '»', icon: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.596 7.304a.802.802 0 0 1 0 1.392l-6.363 3.692C.713 12.69 0 12.345 0 11.692V4.308c0-.653.713-.998 1.233-.696z"/><path d="M15.596 7.304a.802.802 0 0 1 0 1.392l-6.363 3.692C8.713 12.69 8 12.345 8 11.692V4.308c0-.653.713-.998 1.233-.696z"/></svg>', className: 'mb-forced', animClass: 'badge-enter-soft', labelKey: 'eval.forced' },
-  brilliant: { symbol: '!!', className: 'mb-brilliant', animClass: 'badge-enter-hard', labelKey: 'eval.brilliant' }
+  terrible: { symbol: '!?', icon: BADGE_ICONS.terrible, className: 'mb-terrible', animClass: 'badge-enter-hard', labelKey: 'eval.terrible' },
+  miss: { symbol: '??', icon: BADGE_ICONS.miss, className: 'mb-miss', animClass: 'badge-enter-hard', labelKey: 'eval.miss' },
+  bad: { symbol: '?', icon: BADGE_ICONS.bad, className: 'mb-bad', animClass: 'badge-enter-soft', labelKey: 'eval.bad' },
+  neutral: { symbol: '✓', icon: BADGE_ICONS.neutral, className: 'mb-neutral', animClass: 'badge-enter-soft', labelKey: 'eval.neutral' },
+  safe: { symbol: 'B', icon: BADGE_ICONS.safe, className: 'mb-safe', animClass: 'badge-enter-soft', labelKey: 'eval.safe' },
+  equal: { symbol: '=', icon: BADGE_ICONS.equal, className: 'mb-equal', animClass: 'badge-enter-soft', labelKey: 'eval.equal' },
+  good: { symbol: '!', icon: BADGE_ICONS.good, className: 'mb-good', animClass: 'badge-enter-soft', labelKey: 'eval.good' },
+  forced: { symbol: '»', icon: BADGE_ICONS.forced, className: 'mb-forced', animClass: 'badge-enter-soft', labelKey: 'eval.forced' },
+  brilliant: { symbol: '!!', icon: BADGE_ICONS.brilliant, className: 'mb-brilliant', animClass: 'badge-enter-hard', labelKey: 'eval.brilliant' }
 };
 
 // Constantes ajustáveis (calibrar jogando; ver tabela na especificação).
@@ -38,6 +57,7 @@ const EVAL_CFG = {
   lineWeights: [0.05, 0.15, 0.6],// chance de fechar uma fileira com 0/1/2 marcas
   endBonus: 20,                  // partida encerrada pesa mais que qualquer posição
   impreciseLoss: 0.3,            // perda a partir da qual é Imprecisão (calibrado: 0,25 → 0,30 levou o acordo com a busca funda de 75% para 81%)
+  missOpponentLoss: 0.6,         // Engano: imprecisão do adversário só conta como "alta" a partir desta perda (Erro sempre conta)
   errorLoss: 0.9,                // perda a partir da qual é Erro
   greatGain: 0.75,               // ganho a partir do qual é Ótima
   brilliantNet: 2,               // saldo líquido na linha principal para Brilhante
@@ -322,7 +342,13 @@ function classifyCandidate(beforeState, cands, me, player, cache){
   return { label, loss, gain, gap, bestAltNet, bestAltTs, tacError, fellIntoLoss, gaveFreeChoice, wonGuarantee };
 }
 
-function evaluateMove(beforeState, afterState, qIndex, cIndex, player, dbg){
+// O lance anterior do adversário foi grave o bastante para o seu ser cobrado? base = { label, loss } da nota-base dele.
+function isOpponentMistake(base){
+  return !!base && (base.label === 'terrible' || (base.label === 'bad' && base.loss >= EVAL_CFG.missOpponentLoss));
+}
+
+// opts.opponentMistake: o lance anterior do adversário foi Erro ou Imprecisão alta (ver isOpponentMistake).
+function evaluateMove(beforeState, afterState, qIndex, cIndex, player, dbg, opts){
   const cfg = EVAL_CFG;
   const opponent = evalOther(player);
   const sg = player === 'X' ? 1 : -1;
@@ -337,9 +363,20 @@ function evaluateMove(beforeState, afterState, qIndex, cIndex, player, dbg){
   if (!me) return null;
   const cache = {};
   const res = classifyCandidate(beforeState, cands, me, player, cache);
+  // Engano: o adversário errou e havia uma jogada Ótima/Brilhante (ou que o avaliador via claramente melhor)
+  // que não foi escolhida; só rebaixa Imprecisão, Decente, Bloqueio e Troca (Erro e Ótimo/Brilhante ficam como estão).
+  let label = res.label;
+  if (opts && opts.opponentMistake && (label === 'bad' || label === 'neutral' || label === 'safe' || label === 'equal')){
+    const punishes = res.loss >= EVAL_CFG.impreciseLoss || cands.some((x) => {
+      if (x === me) return false;
+      const l = classifyCandidate(beforeState, cands, x, player, cache).label;
+      return l === 'good' || l === 'brilliant';
+    });
+    if (punishes) label = 'miss';
+  }
   // pre = busca já feita, reaproveitada por explainMove (a revisão libera depois).
-  if (dbg) Object.assign(dbg, res, { net: me.net, ts: me.ts, tac: me.tac, candidates: cands.length, pre: { cands, cache } });
-  return res.label;
+  if (dbg) Object.assign(dbg, res, { baseLabel: res.label, label, net: me.net, ts: me.ts, tac: me.tac, candidates: cands.length, pre: { cands, cache } });
+  return label;
 }
 
 // ---------------------------------------------------------------------
@@ -500,7 +537,7 @@ function explainMoveCore(beforeState, q, c, player, label, pre){
     return result;
   }
   let altX = null;
-  if (label === 'bad' || label === 'terrible'){
+  if (label === 'bad' || label === 'terrible' || label === 'miss'){
     let altLabel = null;
     altX = byVal.find((x) => {
       if (x.val < me.val) return false;
@@ -513,7 +550,7 @@ function explainMoveCore(beforeState, q, c, player, label, pre){
       result.best = { i: altX.q * 9 + altX.c, color: player === 'X' ? 'red' : 'blue', dashed: true };
       attachAlt(altX, altLabel);
     }
-    if (label === 'bad') return result;
+    if (label === 'bad' || label === 'miss') return result;
   }
 
   // Caminho

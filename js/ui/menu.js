@@ -7,6 +7,8 @@
 function leaveToMenu(){
   stopBot();
   exitReview();
+  judgeCancel();
+  resetLiveEval();
   if (localRevealTimer){ clearTimeout(localRevealTimer); localRevealTimer = null; }
   if (localCountdownTimer){ clearTimeout(localCountdownTimer); localCountdownTimer = null; }
   lastMoveEval = null;

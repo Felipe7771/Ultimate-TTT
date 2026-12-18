@@ -26,3 +26,36 @@
 /* Amostra do par padrão (azul × vermelho), igual em qualquer par escolhido */
 .pal-opt[data-palette="default"]{ --o-color: #2c6a86; --x-color: #b23a2e; }
 :root[data-theme="dark"] .pal-opt[data-palette="default"]{ --o-color: #62b2d4; --x-color: #ec6f60; }
+
+/* Ciano (O) × laranja (X) */
+:root[data-palette="cyan"], .pal-opt[data-palette="cyan"]{
+  --o-color: #0b9bb8; --o-glow: rgba(11,155,184,0.32);
+  --x-color: #e8640c; --x-glow: rgba(232,100,12,0.32);
+}
+:root[data-theme="dark"][data-palette="cyan"], :root[data-theme="dark"] .pal-opt[data-palette="cyan"]{
+  --o-color: #4fd8f0; --o-glow: rgba(79,216,240,0.35);
+  --x-color: #ff8a3d; --x-glow: rgba(255,138,61,0.35);
+}
+:root[data-theme="dark"][data-palette="cyan"]{ --series-o: #0a8aa5; --series-x: #c4560c; }
+
+/* Branco (O) × preto (X). Cada lado ganha um fio de contorno (--o-edge / --x-edge) na cor oposta ao fundo para não sumir. */
+.pal-opt{ --o-edge: transparent; --x-edge: transparent; }
+:root[data-palette="mono"], .pal-opt[data-palette="mono"]{
+  --o-color: #fffefa; --o-glow: rgba(60,50,30,0.28); --o-edge: rgba(30,22,10,0.95);
+  --x-color: #1c1a17; --x-glow: rgba(28,26,23,0.30); --x-edge: transparent;
+}
+:root[data-theme="dark"][data-palette="mono"], :root[data-theme="dark"] .pal-opt[data-palette="mono"]{
+  --o-color: #f6f3ea; --o-glow: rgba(246,243,234,0.30); --o-edge: transparent;
+  --x-color: #0b0a08; --x-glow: rgba(236,226,200,0.30); --x-edge: rgba(246,240,222,1);
+}
+:root[data-palette="mono"]{ --series-o: #7d786b; --series-x: #1c1a17; }
+:root[data-theme="dark"][data-palette="mono"]{ --series-o: #8d887a; --series-x: #000; }
+
+/* Contorno dos símbolos, das linhas de quadrante ganho e das letras. Só o par branco × preto define --o-edge / --x-edge,
+   então só ele paga pelo filtro (drop-shadow empilhado em 81 casas pesa muito; nos demais pares seria um contorno transparente). */
+:root[data-palette="mono"] svg.sym.p-O, .pal-opt[data-palette="mono"] svg.sym.p-O{ filter: drop-shadow(0 0 1.1px var(--o-edge)) drop-shadow(0 0 1.1px var(--o-edge)) drop-shadow(0 0 1.1px var(--o-edge)); }
+:root[data-palette="mono"] svg.sym.p-X, .pal-opt[data-palette="mono"] svg.sym.p-X{ filter: drop-shadow(0 0 1.1px var(--x-edge)) drop-shadow(0 0 1.1px var(--x-edge)) drop-shadow(0 0 1.1px var(--x-edge)); }
+:root[data-palette="mono"] .quadrant.locked-o .win-line-svg{ filter: drop-shadow(0 0 1.2px var(--o-edge)) drop-shadow(0 0 1.2px var(--o-edge)) drop-shadow(0 0 1.2px var(--o-edge)); }
+:root[data-palette="mono"] .quadrant.locked-x .win-line-svg{ filter: drop-shadow(0 0 1.2px var(--x-edge)) drop-shadow(0 0 1.2px var(--x-edge)) drop-shadow(0 0 1.2px var(--x-edge)); }
+:root[data-palette="mono"] .score-card.o .score-mark{ text-shadow: 0 0 1.5px var(--o-edge), 0 0 1.5px var(--o-edge), 0 0 1.5px var(--o-edge); }
+:root[data-palette="mono"] .score-card.x .score-mark{ text-shadow: 0 0 1.5px var(--x-edge), 0 0 1.5px var(--x-edge), 0 0 1.5px var(--x-edge); }

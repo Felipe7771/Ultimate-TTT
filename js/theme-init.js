@@ -12,6 +12,7 @@
 (function(){
   var ic = null, pal = null;
   try { ic = localStorage.getItem('uttt-icons'); pal = localStorage.getItem('uttt-palette'); } catch (e) {}
-  document.documentElement.dataset.icons = ic === 'shapes' ? 'shapes' : 'classic';
-  document.documentElement.dataset.palette = (pal === 'green' || pal === 'pink') ? pal : 'default';
+  var icons = ['shapes', 'stars', 'dots'], pals = ['green', 'pink', 'mono', 'cyan'];
+  document.documentElement.dataset.icons = icons.indexOf(ic) >= 0 ? ic : 'classic';
+  document.documentElement.dataset.palette = pals.indexOf(pal) >= 0 ? pal : 'default';
 })();

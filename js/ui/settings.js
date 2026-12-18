@@ -10,12 +10,16 @@ const LANGUAGE_OPTIONS = [
 ];
 const ICON_OPTIONS = [
   { id: 'classic', label: 'icons.classic' },
-  { id: 'shapes', label: 'icons.shapes' }
+  { id: 'shapes', label: 'icons.shapes' },
+  { id: 'stars', label: 'icons.stars' },
+  { id: 'dots', label: 'icons.dots' }
 ];
 const PALETTE_OPTIONS = [
   { id: 'default', label: 'palette.default' },
   { id: 'green', label: 'palette.green' },
-  { id: 'pink', label: 'palette.pink' }
+  { id: 'pink', label: 'palette.pink' },
+  { id: 'mono', label: 'palette.mono' },
+  { id: 'cyan', label: 'palette.cyan' }
 ];
 const SETTINGS_KEYS = { icons: 'uttt-icons', palette: 'uttt-palette' };
 
@@ -40,7 +44,8 @@ function settingsPair(style){
   return wrap;
 }
 
-function settingsOption(group, id, labelKey, content, extraClass, attrs){
+// Cartões de ícone e de cor não têm texto: o nome fica só como rótulo de acessibilidade (data-i18n-aria).
+function settingsOption(group, id, labelKey, content, extraClass, attrs, textless){
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'opt' + (extraClass ? ' ' + extraClass : '');
@@ -48,9 +53,14 @@ function settingsOption(group, id, labelKey, content, extraClass, attrs){
   b.setAttribute('role', 'radio');
   if (attrs) Object.keys(attrs).forEach((k) => b.setAttribute(k, attrs[k]));
   if (content) b.appendChild(content);
-  const label = document.createElement('span');
-  if (labelKey){ label.dataset.i18n = labelKey; label.textContent = t(labelKey); } else label.textContent = id;
-  b.appendChild(label);
+  if (textless){
+    b.dataset.i18nAria = labelKey;
+    b.setAttribute('aria-label', t(labelKey));
+  } else {
+    const label = document.createElement('span');
+    if (labelKey){ label.dataset.i18n = labelKey; label.textContent = t(labelKey); } else label.textContent = id;
+    b.appendChild(label);
+  }
   group.appendChild(b);
   return b;
 }
@@ -90,14 +100,14 @@ function settingsRefresh(){
 window.refreshSettingsPanel = function(){ if (optLang.children.length) settingsRefresh(); };
 
 function setIcons(id){
-  settingsRoot.dataset.icons = id === 'shapes' ? 'shapes' : 'classic';
+  settingsRoot.dataset.icons = PENCIL_ICON_STYLES[id] ? id : 'classic';
   settingsSave('icons', settingsRoot.dataset.icons);
   settingsRefresh();
   renderMenuDeco();
   pencilRefreshScoreMarks();
 }
 function setPalette(id){
-  settingsRoot.dataset.palette = id === 'green' || id === 'pink' ? id : 'default';
+  settingsRoot.dataset.palette = PALETTE_OPTIONS.some((o) => o.id === id) ? id : 'default';
   settingsSave('palette', settingsRoot.dataset.palette);
   settingsRefresh();
   if (typeof drawMarks === 'function') drawMarks();
@@ -108,8 +118,8 @@ LANGUAGE_OPTIONS.forEach((o) => {
   b.querySelector('span').textContent = o.label;
   b.addEventListener('click', () => { setLanguage(o.code); settingsRefresh(); });
 });
-ICON_OPTIONS.forEach((o) => settingsOption(optIcons, o.id, o.label, null).addEventListener('click', () => setIcons(o.id)));
-PALETTE_OPTIONS.forEach((o) => settingsOption(optColors, o.id, o.label, null, 'pal-opt', { 'data-palette': o.id }).addEventListener('click', () => setPalette(o.id)));
+ICON_OPTIONS.forEach((o) => settingsOption(optIcons, o.id, o.label, null, 'opt-card', null, true).addEventListener('click', () => setIcons(o.id)));
+PALETTE_OPTIONS.forEach((o) => settingsOption(optColors, o.id, o.label, null, 'opt-card pal-opt', { 'data-palette': o.id }, true).addEventListener('click', () => setPalette(o.id)));
 settingsRefresh();
 
 function openSettings(){

@@ -58,12 +58,16 @@ function markSvgEl(name, attrs, parent){
   return el;
 }
 
-function drawMarkRing(ctr, color, opacity, dashed, outer){
-  const ring = markSvgEl('circle', {
-    cx: ctr.x, cy: ctr.y, r: ctr.s * (outer ? 0.54 : 0.4), fill: 'none',
-    stroke: MARK_COLORS[color] || color, 'stroke-width': ctr.s * 0.09, opacity: opacity
-  }, markSvg);
-  if (dashed) ring.setAttribute('stroke-dasharray', (ctr.s * 0.17) + ' ' + (ctr.s * 0.14));
+// edge (opcional): contorno por baixo do anel, para cores claras/escuras (par branco × preto) não sumirem no fundo.
+function drawMarkRing(ctr, color, opacity, dashed, outer, edge){
+  [edge ? [edge, 0.2] : null, [MARK_COLORS[color] || color, 0.09]].forEach((layer) => {
+    if (!layer) return;
+    const ring = markSvgEl('circle', {
+      cx: ctr.x, cy: ctr.y, r: ctr.s * (outer ? 0.54 : 0.4), fill: 'none',
+      stroke: layer[0], 'stroke-width': ctr.s * layer[1], opacity: opacity
+    }, markSvg);
+    if (dashed) ring.setAttribute('stroke-dasharray', (ctr.s * 0.17) + ' ' + (ctr.s * 0.14));
+  });
 }
 
 // Quadrante pintado (explicações da revisão): danger = alerta, good = favorável, soft = só destaque.
@@ -114,7 +118,8 @@ function drawMarks(){
     // anéis automáticos: vermelho/azul = X/O, então acompanham as cores escolhidas no painel de personalização
     const cs = getComputedStyle(document.documentElement);
     const playerColor = (c) => (c === 'red' ? cs.getPropertyValue('--x-color').trim() : c === 'blue' ? cs.getPropertyValue('--o-color').trim() : c) || c;
-    autoMarks.rings.forEach((m) => drawMarkRing(ctr[m.i], playerColor(m.color), 0.95, m.dashed, m.outer));
+    const edgeOf = (c) => (c === 'red' ? cs.getPropertyValue('--x-edge').trim() : c === 'blue' ? cs.getPropertyValue('--o-edge').trim() : '');
+    autoMarks.rings.forEach((m) => drawMarkRing(ctr[m.i], playerColor(m.color), 0.95, m.dashed, m.outer, edgeOf(m.color)));
   }
   marks.arrows.forEach((m) => drawMarkArrow(ctr[m.from], ctr[m.to], m.color, 0.8));
   marks.rings.forEach((m) => drawMarkRing(ctr[m.i], m.color, 0.85));

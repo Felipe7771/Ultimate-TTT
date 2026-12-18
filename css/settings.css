@@ -35,6 +35,7 @@ body:has(#screen-menu.show) .settings-toggle{ display:flex; }
 }
 .opt:hover{ border-color: var(--line); }
 .opt[aria-checked="true"]{ border-color: var(--text); box-shadow: 0 0 0 1px var(--text); font-weight: 600; }
+.opt-card{ flex: 1 1 96px; padding: 12px 6px; }
 .opt-pair{ display:flex; align-items:center; gap: 8px; height: 34px; }
 .opt-pair .sym{ width: 30px; height: 30px; overflow: visible; }
 .opt-pair .sym-o{ color: var(--o-color); }

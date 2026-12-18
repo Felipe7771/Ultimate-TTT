@@ -60,11 +60,18 @@ function pencilClosedPath(pts){
 }
 
 // Estilo dos ícones (painel de personalização): 'classic' = O e X; 'shapes' = quadrado (no lugar do O) e triângulo (no lugar do X).
-function pencilIconStyle(){ return document.documentElement.dataset.icons === 'shapes' ? 'shapes' : 'classic'; }
-function pencilShapeOf(kind, style){
-  if (style === 'shapes') return kind === 'X' ? 'triangle' : 'square';
-  return kind === 'X' ? 'cross' : 'circle';
+// Cada estilo diz qual desenho vale para o O (primeiro nome do par) e para o X (segundo).
+const PENCIL_ICON_STYLES = {
+  classic: { O: 'circle', X: 'cross' },
+  shapes: { O: 'square', X: 'triangle' },
+  stars: { O: 'star', X: 'diamond' },
+  dots: { O: 'dot', X: 'dash' }
+};
+function pencilIconStyle(){
+  const v = document.documentElement.dataset.icons;
+  return PENCIL_ICON_STYLES[v] ? v : 'classic';
 }
+function pencilShapeOf(kind, style){ return PENCIL_ICON_STYLES[style][kind === 'X' ? 'X' : 'O']; }
 // Contorno vazado de polígono (quadrado/triângulo): o de dentro é o de fora encolhido em direção ao centro,
 // com espessura que varia de canto a canto (traço de lápis).
 function pencilHollowPolygon(rnd, corners, center, inradius, base, thick){
@@ -87,13 +94,13 @@ function pencilSymbol(kind, seed, style){
   const shapeName = pencilShapeOf(kind, style || pencilIconStyle());
   const rnd = pencilRng(kind + ':' + seed + ':' + pencilSalt + (shapeName === 'cross' || shapeName === 'circle' ? '' : ':' + shapeName));
   const svg = document.createElementNS(PENCIL_NS, 'svg');
-  svg.setAttribute('class', 'sym');
+  svg.setAttribute('class', 'sym p-' + kind);
   svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('aria-hidden', 'true');
   const g = document.createElementNS(PENCIL_NS, 'g');
   g.setAttribute('transform', 'translate(' + pencilSpan(rnd, -2, 2).toFixed(1) + ' ' + pencilSpan(rnd, -2, 2).toFixed(1) +
     ') rotate(' + pencilSpan(rnd, -5, 5).toFixed(1) + ' 50 50)');
-  const shape = document.createElementNS(PENCIL_NS, shapeName === 'cross' ? 'g' : 'path');
+  const shape = document.createElementNS(PENCIL_NS, (shapeName === 'cross' || shapeName === 'star') ? 'g' : 'path');
   if (shapeName === 'cross'){
     const j = () => pencilSpan(rnd, -3.5, 3.5);
     [[[20, 20], [80, 80]], [[80, 20], [20, 80]]].forEach(([a, b], k) => {
@@ -105,6 +112,46 @@ function pencilSymbol(kind, seed, style){
       poly.setAttribute('points', pencilFmt(pts));
       shape.appendChild(poly);
     });
+  } else if (shapeName === 'star'){
+    // Estrela de 5 pontas feita à mão: 5 riscos ligando os vértices de dois em dois (v0>v2>v4>v1>v3>v0),
+    // cada um com a espessura variando e as pontas passando um pouco do cruzamento, como no desenho de lápis.
+    const R = pencilSpan(rnd, 38, 42), rot = pencilSpan(rnd, -0.06, 0.06);
+    const v = [];
+    for (let i = 0; i < 5; i++){
+      const a = -Math.PI / 2 + rot + i * 2 * Math.PI / 5;
+      v.push([50 + Math.cos(a) * R, 54 + Math.sin(a) * R]);
+    }
+    const order = [0, 2, 4, 1, 3, 0];
+    for (let k = 0; k < 5; k++){
+      const a = v[order[k]], b = v[order[k + 1]];
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      const jx = () => pencilSpan(rnd, -2.2, 2.2), over = () => pencilSpan(rnd, -1.5, 3.5);
+      const flip = rnd() < 0.5, w1 = pencilSpan(rnd, 7.4, 9), w2 = pencilSpan(rnd, 4.6, 6);
+      const pts = pencilStroke([a[0] - ux * over() + jx(), a[1] - uy * over() + jx()], [b[0] + ux * over() + jx(), b[1] + uy * over() + jx()],
+        flip ? w2 : w1, flip ? w1 : w2, pencilSpan(rnd, -1.4, 1.4));
+      const poly = document.createElementNS(PENCIL_NS, 'polygon');
+      poly.setAttribute('points', pencilFmt(pts));
+      shape.appendChild(poly);
+    }
+  } else if (shapeName === 'diamond'){
+    const a = pencilSpan(rnd, 31, 35), b = pencilSpan(rnd, 38, 42);
+    const corners = [[50, 50 - b], [50 + a, 50], [50, 50 + b], [50 - a, 50]];
+    shape.setAttribute('d', pencilHollowPolygon(rnd, corners, [50, 50], a * b / Math.hypot(a, b), pencilSpan(rnd, 8.5, 10), pencilSpan(rnd, 0.16, 0.26)));
+    shape.setAttribute('fill-rule', 'evenodd');
+  } else if (shapeName === 'dot'){
+    const N = 22, rad = pencilSpan(rnd, 23, 27), ph1 = rnd() * 6.28, ph2 = rnd() * 6.28;
+    const pts = [];
+    for (let i = 0; i < N; i++){
+      const a = i / N * 6.2832, w = 1 + 0.06 * Math.sin(2 * a + ph1) + 0.04 * Math.sin(3 * a + ph2);
+      pts.push([50 + Math.cos(a) * rad * w, 50 + Math.sin(a) * rad * w]);
+    }
+    shape.setAttribute('d', pencilClosedPath(pts));
+  } else if (shapeName === 'dash'){
+    const flip = rnd() < 0.5, drift = pencilSpan(rnd, -3, 3);
+    const w1 = pencilSpan(rnd, 16, 18.5), w2 = pencilSpan(rnd, 11, 13.5);
+    const pts = pencilStroke([pencilSpan(rnd, 15, 19), 50 - drift], [pencilSpan(rnd, 81, 85), 50 + drift],
+      flip ? w2 : w1, flip ? w1 : w2, pencilSpan(rnd, -1.4, 1.4));
+    shape.setAttribute('d', 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z');
   } else if (shapeName === 'square'){
     const h = pencilSpan(rnd, 29, 33);
     const corners = [[50 - h, 50 - h], [50 + h, 50 - h], [50 + h, 50 + h], [50 - h, 50 + h]];

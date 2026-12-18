@@ -236,6 +236,12 @@ function renderGame(state, ctx){
     const reviewBtn = document.getElementById('btnReview');
     reviewBtn.style.display = history ? 'inline-block' : 'none';
     reviewBtn.onclick = history ? () => openReview(history, state, ctx) : null;
+    // Placar de selos: só onde há revisão (sem Caos e sem Melhor de 3); calculado em segundo plano.
+    if (history){
+      const job = judgeEnsure(history);
+      job.ctx = { bot: ctx.bot || null };
+      paintEndBadges(job);
+    } else clearEndBadges();
     egLabelX.textContent = ctx.names.X;
     egLabelO.textContent = ctx.names.O;
     egValueX.textContent = state.scores.X;

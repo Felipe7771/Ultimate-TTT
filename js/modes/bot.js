@@ -11,8 +11,11 @@ const BOT_DELAY_MIN_MS = 800;
 const BOT_DELAY_MAX_MS = 1500;
 let botGame = null;     // { human, bot, intro, lastMove } | null
 let botTimer = null;
+let botJobId = 0;     // identifica a jogada do Bigold que está sendo pensada
 
 function stopBot(){
+  botJobId++;
+  evalCancelTag('bot');
   if (botTimer){ clearTimeout(botTimer); botTimer = null; }
   document.getElementById('versus').classList.remove('show');
   botGame = null;
@@ -48,12 +51,17 @@ function startBotGame(){
 
 function scheduleBotMove(){
   if (!botGame || localState.gameOver || localState.currentPlayer !== botGame.bot) return;
+  const game = botGame, job = ++botJobId;
   const delay = BOT_DELAY_MIN_MS + Math.random() * (BOT_DELAY_MAX_MS - BOT_DELAY_MIN_MS);
+  // A busca roda no avaliador (fora da página) enquanto o Bigold "pensa"; a jogada só sai depois do atraso.
+  const thinking = evalRun('bot', { state: cloneGameState(localState) }, 0, 'bot');
   botTimer = setTimeout(() => {
     botTimer = null;
-    const move = chooseBotMove(localState);
-    if (!move) return;
-    botGame.lastMove = { before: cloneGameState(localState), q: move[0], c: move[1], player: botGame.bot };
-    playLocalMove(move[0], move[1]);
+    thinking.then((move) => {
+      if (job !== botJobId || botGame !== game || localState.gameOver || localState.currentPlayer !== game.bot) return;
+      if (!move) return;
+      game.lastMove = { before: cloneGameState(localState), q: move[0], c: move[1], player: game.bot };
+      playLocalMove(move[0], move[1]);
+    }).catch((err) => console.error('Falha na jogada do Bigold:', err));
   }, delay);
 }

@@ -17,16 +17,105 @@ function reviewableMoves(moves, state){
   return (moves && moves.length > 0 && moves.length === filledCount(state.cells)) ? moves.slice() : null;
 }
 
-function startReview(data){
-  if (data.salt !== undefined) pencilUseSalt(data.salt);
+// ---------------------------------------------------------------------
+// Julgamento da partida inteira: refaz os estados e dá a nota (selo) de cada lance. Roda em segundo plano
+// quando a partida termina (para o placar de selos do fim de jogo) e a revisão aproveita o mesmo trabalho.
+// ---------------------------------------------------------------------
+let judgeJob = null; // { sig, moves, states, evals, step, done, ctx }
+
+function judgeBuild(moves){
   const states = [emptyGameState(0)];
-  data.moves.forEach((idx) => {
+  moves.forEach((idx) => {
     const next = cloneGameState(states[states.length - 1]);
     applyMove(next, Math.floor(idx / 9), idx % 9, next.currentPlayer);
     states.push(next);
   });
+  return { sig: moves.join(','), moves, states, evals: [], step: 1, done: false, ctx: null };
+}
+
+// Nota do lance "step" (1 = primeiro lance). Precisa da nota do lance anterior (Engano depende do erro do adversário).
+function judgeEval(box, step){
+  if (!box.evals[step]){
+    const before = box.states[step - 1];
+    const idx = box.moves[step - 1];
+    const q = Math.floor(idx / 9), c = idx % 9;
+    const prev = step > 1 ? judgeEval(box, step - 1) : null;
+    const base = prev && prev.dbg ? { label: prev.dbg.baseLabel || prev.label, loss: prev.dbg.loss || 0 } : null;
+    const dbg = {};
+    let label = null;
+    try {
+      label = evaluateMove(before, box.states[step], q, c, before.currentPlayer, dbg, { opponentMistake: isOpponentMistake(base) });
+    } catch (err){
+      console.error('Falha na avaliação da jogada:', err);
+    }
+    box.evals[step] = { q, c, player: before.currentPlayer, label, dbg };
+  }
+  return box.evals[step];
+}
+
+// Nota do lance "step" calculada pelo avaliador (fora da página). keepPre: traz também a busca que a explicação
+// usa (só a revisão precisa). tag/prio: etiqueta e prioridade na fila do avaliador.
+async function judgeEvalAsync(box, step, keepPre, tag, prio){
+  const have = box.evals[step];
+  if (have && (!keepPre || have.dbg.pre || have.explained)) return have;
+  const before = box.states[step - 1];
+  const idx = box.moves[step - 1];
+  const q = Math.floor(idx / 9), c = idx % 9;
+  const prev = step > 1 ? await judgeEvalAsync(box, step - 1, false, tag, prio) : null;
+  const base = prev && prev.dbg ? { label: prev.dbg.baseLabel || prev.label, loss: prev.dbg.loss || 0 } : null;
+  let label = null, dbg = {};
+  try {
+    const r = await evalRun('move', {
+      before, after: box.states[step], q, c, player: before.currentPlayer,
+      opts: { opponentMistake: isOpponentMistake(base) }, keepPre: !!keepPre
+    }, prio, tag);
+    label = r.label;
+    dbg = r.dbg;
+  } catch (err){
+    console.error('Falha na avaliação da jogada:', err);
+  }
+  box.evals[step] = { q, c, player: before.currentPlayer, label, dbg };
+  return box.evals[step];
+}
+
+// Para o julgamento em segundo plano (nova partida, volta ao menu ou revisão aberta).
+function judgeCancel(){
+  judgeJob = null;
+  evalCancelTag('judge');
+}
+
+// Cria (ou reaproveita) o julgamento da partida e calcula em segundo plano (no avaliador, sem travar a página).
+function judgeEnsure(moves){
+  const sig = moves.join(',');
+  if (judgeJob && judgeJob.sig === sig) return judgeJob;
+  evalCancelTag('judge');
+  const job = judgeBuild(moves);
+  judgeJob = job;
+  setTimeout(async () => { // deixa o fim de jogo aparecer antes
+    try {
+      for (; job.step <= job.moves.length; job.step++){
+        if (judgeJob !== job) return; // outra partida começou
+        await judgeEvalAsync(job, job.step, false, 'judge', 2);
+      }
+    } catch (err){
+      console.error('Falha no julgamento da partida:', err);
+      return;
+    }
+    if (judgeJob !== job) return;
+    job.done = true;
+    if (typeof paintEndBadges === 'function') paintEndBadges(job);
+  }, 400);
+  return job;
+}
+
+function startReview(data){
+  if (data.salt !== undefined) pencilUseSalt(data.salt);
+  const sig = data.moves.join(',');
+  const job = (judgeJob && judgeJob.sig === sig) ? judgeJob : judgeBuild(data.moves);
+  judgeCancel(); // a revisão calcula tudo por conta própria (com as explicações)
+  const states = job.states;
   review = {
-    moves: data.moves, names: data.names, byTime: data.byTime, step: 0, states, evals: [],
+    moves: data.moves, names: data.names, byTime: data.byTime, step: 0, states, evals: job.evals,
     bars: [{ v: 0, over: false, decided: 0 }],   // barra de vantagem de cada posição (0 = início)
     loading: true, showBest: false
   };
@@ -51,33 +140,37 @@ function setReviewLoading(on, pct){
   document.getElementById('rlFill').style.width = pct + '%';
 }
 
-// Calcula nota, explicação e barra de todos os lances, um pouco por vez (a página não trava).
+// Calcula nota, explicação e barra de todos os lances, um de cada vez no avaliador (a página não trava).
 function startReviewLoading(){
   const current = review, total = current.moves.length;
   setReviewLoading(true, 0);
-  let step = 1;
-  const tick = () => {
-    if (review !== current) return; // saiu da revisão
-    const t0 = performance.now();
-    while (step <= total && performance.now() - t0 < 40){ computeReviewStep(step); step++; }
-    if (step <= total){
-      setReviewLoading(true, Math.round((step - 1) / total * 100));
-      setTimeout(tick, 0);
-    } else {
-      current.loading = false;
-      setReviewLoading(false);
-      renderReview();
+  setTimeout(async () => { // deixa o desfoque aparecer antes do primeiro cálculo
+    try {
+      for (let step = 1; step <= total; step++){
+        if (review !== current) return; // saiu da revisão
+        await computeReviewStep(current, step);
+        if (review !== current) return;
+        setReviewLoading(true, Math.round(step / total * 100));
+      }
+    } catch (err){
+      console.error('Falha ao calcular a revisão:', err);
     }
-  };
-  setTimeout(tick, 60); // deixa o desfoque aparecer antes do primeiro cálculo
+    if (review !== current) return;
+    current.loading = false;
+    setReviewLoading(false);
+    renderReview();
+  }, 60);
 }
 
-function computeReviewStep(step){
-  const ev = reviewEval(step);
-  review.bars[step] = advantageValue(review.states[step], true);
+async function computeReviewStep(box, step){
+  const prev = box.evals[step];
+  const ev = await judgeEvalAsync(box, step, !(prev && prev.explained), 'review', 3);
+  if (box !== review) return;
+  box.bars[step] = await evalRun('bar', { state: box.states[step] }, 3, 'review');
+  if (box !== review || ev.explained) return; // revisão repetida da mesma partida: explicação já pronta
   if (ev.label){
     try {
-      ev.expl = explainMove(review.states[step - 1], ev.q, ev.c, ev.player, ev.label, ev.dbg.pre);
+      ev.expl = explainMove(box.states[step - 1], ev.q, ev.c, ev.player, ev.label, ev.dbg.pre);
     } catch (err){
       console.error('Falha ao explicar a jogada:', err);
     }
@@ -88,6 +181,7 @@ function computeReviewStep(step){
       if (!ev.desc) ev.desc = t('why.plain', { q: quadrantName(ev.q) });
     }
   }
+  ev.explained = true;
   ev.dbg.pre = null; // libera a busca guardada
 }
 
@@ -159,6 +253,7 @@ function toggleBestMove(){
 
 function exitReview(){
   review = null;
+  evalCancelTag('review');
   autoMarks = null;
   drawMarks();
   setReviewLoading(false);
@@ -169,22 +264,7 @@ function exitReview(){
 }
 
 // Avalia (uma vez só) o lance de número "step" (1 = primeiro).
-function reviewEval(step){
-  if (!review.evals[step]){
-    const before = review.states[step - 1];
-    const idx = review.moves[step - 1];
-    const q = Math.floor(idx / 9), c = idx % 9;
-    const dbg = {};
-    let label = null;
-    try {
-      label = evaluateMove(before, review.states[step], q, c, before.currentPlayer, dbg);
-    } catch (err){
-      console.error('Falha na avaliação da jogada:', err);
-    }
-    review.evals[step] = { q, c, player: before.currentPlayer, label, dbg };
-  }
-  return review.evals[step];
-}
+function reviewEval(step){ return judgeEval(review, step); }
 
 function reviewCtx(){
   return {

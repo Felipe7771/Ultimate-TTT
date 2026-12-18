@@ -45,6 +45,7 @@ border: 1px solid var(--rn-text); background: transparent; color: var(--rn-text)
 .rn-bestcard .rn-eye[aria-pressed="false"] + .rn-body .rn-verdict{ font-size: 13px; font-weight: 500; color: var(--text-muted); }
 .rn-card.v-terrible{ --rn: #b23a2e; --rn-text: #b23a2e; }
 .rn-card.v-bad{ --rn: #c9a227; --rn-text: #8f7210; }
+.rn-card.v-miss{ --rn: #e0761c; --rn-text: #b45a0c; }
 .rn-card.v-neutral{ --rn: #4f7a4a; --rn-text: #4f7a4a; }
 .rn-card.v-safe{ --rn: #1c3f5f; --rn-text: #1c3f5f; }
 .rn-card.v-equal{ --rn: #7a5230; --rn-text: #7a5230; }
@@ -53,6 +54,7 @@ border: 1px solid var(--rn-text); background: transparent; color: var(--rn-text)
 .rn-card.v-forced{ --rn: #111; --rn-text: #111; }
 :root[data-theme="dark"] .rn-card.v-terrible{ --rn: #d9574a; --rn-text: #ef7565; }
 :root[data-theme="dark"] .rn-card.v-bad{ --rn: #c9a227; --rn-text: #e0b84a; }
+:root[data-theme="dark"] .rn-card.v-miss{ --rn: #e0761c; --rn-text: #f29a4a; }
 :root[data-theme="dark"] .rn-card.v-neutral{ --rn: #4f7a4a; --rn-text: #7fb978; }
 :root[data-theme="dark"] .rn-card.v-safe{ --rn: #3b6f9e; --rn-text: #6fa6d6; }
 :root[data-theme="dark"] .rn-card.v-equal{ --rn: #9a6b3f; --rn-text: #c99a6b; }

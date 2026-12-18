@@ -21,6 +21,8 @@ let localRevealTimer = null;
 function startLocalGame(seriesEnabled, chaosEnabled, timeControl, players, xPerson){
   stopBot();
   exitReview();
+  judgeCancel();   // para o julgamento da partida anterior
+  resetLiveEval(); // e descarta as notas/barra que ainda estavam na fila
   pencilNewSalt();
   localMoves = [];
   localChaos = !!chaosEnabled;
@@ -187,6 +189,7 @@ function handleLocalSeriesProgress(){
       localSeries.xPerson = otherPerson(localSeries.xPerson);
       showNotification(t('notif.swap.title'), t('notif.swap.body', { name: escapeHtml(localSeries.players[localSeries.xPerson]) }));
       pencilNewSalt();
+      resetLiveEval();
       localState = emptyGameState(localTime);
       localMoves = [];
       localSDNotified = false;

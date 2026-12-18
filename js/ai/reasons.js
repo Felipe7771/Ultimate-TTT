@@ -237,10 +237,16 @@ function explainWhy(before, q, c, player, label, cands, cache, bestI){
     if (r.pol < 0) return better.some((a) => !a.keys.has(r.key));
     return alts.filter((a) => a.keys.has(r.key)).length < alts.length / 2;
   };
+  const P0 = { p: player, o: evalOther(player) };
   const neg = mine.filter((r) => r.pol < 0), pos = mine.filter((r) => r.pol > 0 && r.key !== 'why.plain');
   const plain = mine.filter((r) => r.key === 'why.plain');
   let picked = [];
-  if (label === 'bad' || label === 'terrible'){
+  if (label === 'miss'){
+    // Engano: a frase principal é a punição que ficou de fora; um motivo concreto (se houver) vem em seguida.
+    const lead = { key: 'why.missPunish', pol: -1, w: 99, params: { ...P0 }, viz: () => ({}) };
+    const extra = whyPick(neg.filter(confirmed)).filter((r) => r.w >= 5).slice(0, 1);
+    picked = [lead].concat(extra);
+  } else if (label === 'bad' || label === 'terrible'){
     picked = whyPick(neg.filter(confirmed));
     if (!picked.length) picked = whyPick(neg);
     if (!picked.length){

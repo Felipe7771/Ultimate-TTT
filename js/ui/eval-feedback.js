@@ -10,14 +10,45 @@
 // já foi descartada e o resultado é ignorado.
 let lastEvalRecord = null; // só pro atalho de exportar posição (depuração)
 let lastBarInfo = null;
+// Nota-base ({ label, loss }) de cada lance da partida em andamento, para o Engano (depende do lance anterior do
+// adversário, que pode ser do Bigold e por isso nunca foi avaliado na tela). Chave = lances jogados até ali.
+let liveBaseCache = {};
+// Nova partida (ou volta ao menu): descarta as notas guardadas e o que ainda estiver na fila do avaliador.
+function resetLiveEval(){
+  liveBaseCache = {};
+  evalCancelTag('move');
+  evalCancelTag('bar');
+}
+async function liveOpponentMistake(movesBefore){
+  // movesBefore = lances já jogados ANTES do lance avaliado; o último deles é o do adversário.
+  const n = movesBefore.length;
+  if (n < 1 || typeof localMoves === 'undefined') return false;
+  const key = movesBefore.join(',');
+  if (!liveBaseCache[key]){
+    let st = emptyGameState(0);
+    for (let k = 0; k < n - 1; k++){ applyMove(st, Math.floor(movesBefore[k] / 9), movesBefore[k] % 9, st.currentPlayer); }
+    const q = Math.floor(movesBefore[n - 1] / 9), c = movesBefore[n - 1] % 9;
+    const r = await evalRun('move', { before: st, after: null, q, c, player: st.currentPlayer }, 1, 'move');
+    liveBaseCache[key] = { label: r.dbg.baseLabel || r.label, loss: r.dbg.loss || 0 };
+  }
+  return isOpponentMistake(liveBaseCache[key]);
+}
+
 function scheduleMoveEval(beforeState, afterState, q, c, player){
   const entry = { index: q * 9 + c, label: null, justSet: true };
   lastMoveEval = entry;
-  setTimeout(() => {
+  const movesBefore = (typeof localMoves !== 'undefined') ? localMoves.slice(0, -1) : [];
+  evalCancelTag('move'); // a nota do lance anterior que ainda não saiu já não vale
+  (async () => {
     let label = null;
-    const dbg = {};
+    let dbg = {};
     try {
-      label = evaluateMove(beforeState, afterState, q, c, player, dbg);
+      const mistake = await liveOpponentMistake(movesBefore);
+      if (lastMoveEval !== entry) return; // o adversário já jogou: não gasta busca à toa
+      const r = await evalRun('move', { before: beforeState, after: afterState, q, c, player, opts: { opponentMistake: mistake } }, 1, 'move');
+      label = r.label;
+      dbg = r.dbg;
+      liveBaseCache[movesBefore.concat([q * 9 + c]).join(',')] = { label: dbg.baseLabel || label, loss: dbg.loss || 0 };
     } catch (err){
       console.error('Falha na avaliação da jogada:', err);
     }
@@ -36,7 +67,7 @@ function scheduleMoveEval(beforeState, afterState, q, c, player){
       cellEl.appendChild(badge);
       entry.justSet = false;
     }
-  }, 0);
+  })();
 }
 
 // Barra de vantagem — local sem Caos, bot (opcional) e revisão. Mostra o valor da busca
@@ -74,20 +105,15 @@ function setEvalBar(info){
 }
 function resetEvalBar(){
   evalBarToken++;
+  evalCancelTag('bar');
   setEvalBar({ v: 0, over: false, decided: 0 });
 }
 function scheduleEvalBar(state){
   const token = ++evalBarToken;
-  setTimeout(() => {
-    let info;
-    try {
-      info = advantageValue(state, true);
-    } catch (err){
-      console.error('Falha ao calcular a barra de vantagem:', err);
-      return;
-    }
+  evalCancelTag('bar'); // só a posição mais recente interessa
+  evalRun('bar', { state }, 1, 'bar').then((info) => {
     if (token === evalBarToken) setEvalBar(info);
-  }, 0);
+  }).catch((err) => console.error('Falha ao calcular a barra de vantagem:', err));
 }
 
 document.getElementById('swEval').addEventListener('change', (e) => {
