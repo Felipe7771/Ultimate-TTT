@@ -53,8 +53,8 @@ function exportLastEvaluation(rec){
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'e' && e.key !== 'E') return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const tgt = e.target;
+  if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable)) return;
   if (review){
     if (review.step === 0){ showNotification(t('debug.nothing'), t('debug.reviewFirst')); return; }
     const ev = reviewEval(review.step);

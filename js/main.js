@@ -1,7 +1,6 @@
 /*
- * Ponto de entrada: liga o relógio e mostra o menu. Carrega por último.
+ * Ponto de entrada: mostra o menu (o relógio só liga quando uma partida com tempo começa). Carrega por último.
  */
 
 applyStaticI18n();
-setInterval(tickClocks, 200);
 showScreen('menu');

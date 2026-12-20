@@ -55,18 +55,10 @@ function scheduleMoveEval(beforeState, afterState, q, c, player){
     lastEvalRecord = { before: exportSnapshot(beforeState), q: q, c: c, player: player, label: label, dbg: dbg };
     if (lastMoveEval !== entry || !label) return;
     entry.label = label;
-    const info = MOVE_EVAL_INFO[label];
     const quadrantEl = boardEl.children[q];
     const cellEl = quadrantEl && quadrantEl.children[c];
-    if (info && cellEl && !cellEl.querySelector('.move-badge')){
-      const badge = document.createElement('span');
-      badge.className = 'move-badge ' + info.className + ' ' + info.animClass;
-      fillBadge(badge, info);
-      badge.style.borderRadius = pencilBlob(q * 9 + c);
-      badge.title = t(info.labelKey);
-      cellEl.appendChild(badge);
-      entry.justSet = false;
-    }
+    // O selo entra na casa já desenhada, com a animação de entrada (o próximo desenho do tabuleiro o mantém).
+    if (cellEl && syncMoveBadge(cellEl, q * 9 + c, label, true)) entry.justSet = false;
   })();
 }
 

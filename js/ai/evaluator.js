@@ -57,6 +57,9 @@ const EVAL_CFG = {
   lineWeights: [0.05, 0.15, 0.6],// chance de fechar uma fileira com 0/1/2 marcas
   endBonus: 20,                  // partida encerrada pesa mais que qualquer posição
   impreciseLoss: 0.3,            // perda a partir da qual é Imprecisão (calibrado: 0,25 → 0,30 levou o acordo com a busca funda de 75% para 81%)
+  punishForcedGain: 0.6,         // Engano por posição: a alternativa manda o adversário a um quadrante onde ele perde pelo menos isto
+  punishMaxPlies: 6,             // tamanho máximo da sequência que pune
+  punishCandidates: 4,           // quantas alternativas (as de maior valor) são testadas
   missOpponentLoss: 0.6,         // Engano: imprecisão do adversário só conta como "alta" a partir desta perda (Erro sempre conta)
   errorLoss: 0.9,                // perda a partir da qual é Erro
   greatGain: 0.75,               // ganho a partir do qual é Ótima
@@ -347,6 +350,44 @@ function isOpponentMistake(base){
   return !!base && (base.label === 'terrible' || (base.label === 'bad' && base.loss >= EVAL_CFG.missOpponentLoss));
 }
 
+// Engano só existe se há uma sequência concreta que pune o adversário. Testa as melhores alternativas:
+//  A) pontos: a alternativa fecha quadrante (ou tira um dele) e termina a linha à frente de onde o lance feito termina;
+//  B) posição: a alternativa manda o adversário a um quadrante onde ele fica em desvantagem clara.
+// Retorna { x, kind: 'point'|'forced', path } (path = lances seguintes, sem o da alternativa) ou null.
+function findPunishment(beforeState, player, cands, me, cache){
+  if (cache.punish !== undefined) return cache.punish;
+  const cfg = EVAL_CFG;
+  const opp = evalOther(player);
+  const moves = cands.length;
+  const depth = moves > cfg.wideThreshold ? cfg.wideDepth : cfg.depth;
+  const top = cands.filter((x) => x !== me && x.val > me.val).sort((a, b) => b.val - a.val).slice(0, cfg.punishCandidates);
+  let found = null;
+  for (const x of top){
+    const gainNow = x.after.scores[player] - beforeState.scores[player];
+    const line = x.after.gameOver ? [] : evalSearch(x.after, depth, -Infinity, Infinity).line.slice(0, cfg.punishMaxPlies);
+    const scored = pathScores(x.after, line);
+    let cut = -1, gains = gainNow;
+    scored.forEach((m, k) => { if (m.p === player && m.gain > 0){ cut = k; gains += m.gain; } });
+    if (gains >= 1 && x.net >= 1 && x.net - me.net >= 1){
+      let path;
+      if (x.tac && x.tac.worstNet > 0){
+        path = tacticalPath(x.after, player, x.tac.worstNet, gainNow);
+        if (!path.length) path = line.slice(0, Math.max(cut + 1, 1));
+      } else {
+        path = line.slice(0, Math.max(cut + 1, 1));
+      }
+      found = { x, kind: 'point', path };
+      break;
+    }
+    if (x.after.activeQuadrant !== null && !x.after.gameOver && x.val - me.val >= cfg.punishForcedGain && line.length){
+      found = { x, kind: 'forced', path: line.slice(0, Math.min(3, line.length)) };
+      break;
+    }
+  }
+  cache.punish = found;
+  return found;
+}
+
 // opts.opponentMistake: o lance anterior do adversário foi Erro ou Imprecisão alta (ver isOpponentMistake).
 function evaluateMove(beforeState, afterState, qIndex, cIndex, player, dbg, opts){
   const cfg = EVAL_CFG;
@@ -367,12 +408,13 @@ function evaluateMove(beforeState, afterState, qIndex, cIndex, player, dbg, opts
   // que não foi escolhida; só rebaixa Imprecisão, Decente, Bloqueio e Troca (Erro e Ótimo/Brilhante ficam como estão).
   let label = res.label;
   if (opts && opts.opponentMistake && (label === 'bad' || label === 'neutral' || label === 'safe' || label === 'equal')){
-    const punishes = res.loss >= EVAL_CFG.impreciseLoss || cands.some((x) => {
+    const strong = res.loss >= EVAL_CFG.impreciseLoss || cands.some((x) => {
       if (x === me) return false;
       const l = classifyCandidate(beforeState, cands, x, player, cache).label;
       return l === 'good' || l === 'brilliant';
     });
-    if (punishes) label = 'miss';
+    // sem sequência que puna o adversário, não é Engano: fica a nota-base
+    if (strong && findPunishment(beforeState, player, cands, me, cache)) label = 'miss';
   }
   // pre = busca já feita, reaproveitada por explainMove (a revisão libera depois).
   if (dbg) Object.assign(dbg, res, { baseLabel: res.label, label, net: me.net, ts: me.ts, tac: me.tac, candidates: cands.length, pre: { cands, cache } });
@@ -537,7 +579,31 @@ function explainMoveCore(beforeState, q, c, player, label, pre){
     return result;
   }
   let altX = null;
-  if (label === 'bad' || label === 'terrible' || label === 'miss'){
+  if (label === 'miss'){
+    // Engano: mostra a sequência que punia o adversário (a alternativa + os lances seguintes).
+    const pun = findPunishment(beforeState, player, cands, me, cache);
+    if (!pun) return result;
+    const x = pun.x, p = pun.path;
+    const names = [moveName(player, x.q, x.c)].concat(p.map(([pq, pc, pp]) => moveName(pp, pq, pc)));
+    const ba = buildArrows(x.q, x.c, p);
+    result.best = { i: x.q * 9 + x.c, color: player === 'X' ? 'red' : 'blue', dashed: true };
+    result.alt = { i: x.q * 9 + x.c, label: 'good', path: p, arrows: ba.arrows, move: names[0], detail: names.join(', ') };
+    result.seq = t('expl.punishSeq', { list: names.join(', ') });
+    const parts = [];
+    if (pun.kind === 'point'){
+      const ev = pathScores(x.after, p).filter((m) => m.gain > 0);
+      const closes = [];
+      if (x.after.scores[player] > beforeState.scores[player]) closes.push(t('expl.closes', { move: moveName(player, x.q, x.c), q: quadrantName(x.q) }));
+      ev.forEach((m) => closes.push(t('expl.closes', { move: moveName(m.p, m.q, m.c), q: quadrantName(m.q) })));
+      parts.push(t('expl.punishPoint', { events: closes.join(t('expl.then')) }));
+    } else {
+      parts.push(t('expl.punishForced', { o: opp, q: quadrantName(x.after.activeQuadrant), move: names[0] }));
+    }
+    if (ba.free) parts.push(t('expl.free', { p: ba.free }));
+    result.text = parts.join(' ');
+    return result;
+  }
+  if (label === 'bad' || label === 'terrible'){
     let altLabel = null;
     altX = byVal.find((x) => {
       if (x.val < me.val) return false;
@@ -550,7 +616,7 @@ function explainMoveCore(beforeState, q, c, player, label, pre){
       result.best = { i: altX.q * 9 + altX.c, color: player === 'X' ? 'red' : 'blue', dashed: true };
       attachAlt(altX, altLabel);
     }
-    if (label === 'bad' || label === 'miss') return result;
+    if (label === 'bad') return result;
   }
 
   // Caminho

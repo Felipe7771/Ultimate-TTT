@@ -5,18 +5,7 @@
 
 // Volta ao menu (também é o "Voltar ao menu" do Bigold e da revisão).
 function leaveToMenu(){
-  stopBot();
-  exitReview();
-  judgeCancel();
-  resetLiveEval();
-  if (localRevealTimer){ clearTimeout(localRevealTimer); localRevealTimer = null; }
-  if (localCountdownTimer){ clearTimeout(localCountdownTimer); localCountdownTimer = null; }
-  lastMoveEval = null;
-  lastMoveEvalCellsCount = 0;
-  impostorArmed = false;
-  chaosFlashSeen = null;
-  turnClock = null;
-  clearMarks();
+  discardGame(); // joga fora TUDO da partida (inclusive o placar da série)
   chaosCol.style.display = 'none';
   showScreen('menu');
 }

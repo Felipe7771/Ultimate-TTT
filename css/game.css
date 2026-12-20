@@ -109,17 +109,19 @@ padding: 5px;
 transition: background .2s ease, box-shadow .2s ease, opacity .2s ease;
 }
 
+/* Quadrante da vez: sem contorno; o fundo e as casas vazias ganham um tom leve da cor de quem joga. */
 .quadrant.eligible{ background: var(--panel-2); }
-.quadrant.eligible.turn-x{ box-shadow: inset 0 0 0 2px var(--x-color); }
-.quadrant.eligible.turn-o{ box-shadow: inset 0 0 0 2px var(--o-color); }
+.quadrant.eligible.turn-x{ background: color-mix(in srgb, var(--x-color) 11%, var(--panel-2)); }
+.quadrant.eligible.turn-o{ background: color-mix(in srgb, var(--o-color) 11%, var(--panel-2)); }
+.quadrant.eligible.turn-x .cell:not(.filled){ background: color-mix(in srgb, var(--x-color) 16%, var(--bg-2)); }
+.quadrant.eligible.turn-o .cell:not(.filled){ background: color-mix(in srgb, var(--o-color) 16%, var(--bg-2)); }
+.quadrant.eligible.turn-x .cell:not(.filled):not(.locked-turn):hover{ background: color-mix(in srgb, var(--x-color) 30%, var(--bg-2)); }
+.quadrant.eligible.turn-o .cell:not(.filled):not(.locked-turn):hover{ background: color-mix(in srgb, var(--o-color) 30%, var(--bg-2)); }
 
-.quadrant.locked-x, .quadrant.locked-o{ opacity: 0.92; }
-/* Quadrante que marcou ponto: casas com um toque da cor de quem ganhou (empate não entra). */
-.quadrant.locked-x .cell{ background: color-mix(in srgb, var(--x-color) 13%, var(--bg-2)); }
-.quadrant.locked-o .cell{ background: color-mix(in srgb, var(--o-color) 13%, var(--bg-2)); }
-.quadrant.locked-x:not(.eligible) .cell:not(.filled):hover{ background: color-mix(in srgb, var(--x-color) 13%, var(--bg-2)); }
-.quadrant.locked-o:not(.eligible) .cell:not(.filled):hover{ background: color-mix(in srgb, var(--o-color) 13%, var(--bg-2)); }
-.quadrant.locked-draw{ opacity: 0.7; }
+/* Quadrante concluído (ganho ou empatado): fundo e símbolos apagados; só a marca (linha de vitória, impostor,
+   selo de empate) fica inteira para mostrar que ele já foi marcado. */
+.quadrant.locked-x .cell, .quadrant.locked-o .cell, .quadrant.locked-draw .cell{ background: var(--panel); }
+.quadrant.locked-x .cell > svg.sym, .quadrant.locked-o .cell > svg.sym, .quadrant.locked-draw .cell > svg.sym{ opacity: 0.38; }
 
 .cell{
 position: relative;
@@ -418,3 +420,6 @@ margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft)
   .eg-badge-ic{ width: 30px; height: 30px; }
   .eg-badge-name{ font-size: 9px; }
 }
+
+/* Ligado pelo render durante a atualização do tabuleiro: as casas são reaproveitadas e não devem animar a cada lance. */
+#board.no-anim .quadrant, #board.no-anim .cell{ transition: none; }

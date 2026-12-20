@@ -19,32 +19,17 @@ let localEndgameRevealed = true;
 let localRevealTimer = null;
 
 function startLocalGame(seriesEnabled, chaosEnabled, timeControl, players, xPerson){
-  stopBot();
-  exitReview();
-  judgeCancel();   // para o julgamento da partida anterior
-  resetLiveEval(); // e descarta as notas/barra que ainda estavam na fila
+  discardGame();   // joga fora TUDO da partida anterior (notas, revisão, fila e Worker do avaliador, tabuleiro)
   pencilNewSalt();
-  localMoves = [];
   localChaos = !!chaosEnabled;
   localTime = timeControl || 0;
-  turnClock = null;
-  impostorArmed = false;
-  chaosFlashSeen = null;
-  if (localCountdownTimer){ clearTimeout(localCountdownTimer); localCountdownTimer = null; }
-  if (localRevealTimer){ clearTimeout(localRevealTimer); localRevealTimer = null; }
+  if (localTime > 0) startClockTimer();
   // A série conta por PESSOA (A/B), não por símbolo: X e O alternam a cada jogo.
   localSeries = {
     enabled: !!seriesEnabled, score: { A: 0, B: 0 }, gameNumber: 1, winner: null,
     players: players || { A: t('name.p1').toUpperCase(), B: t('name.p2').toUpperCase() }, xPerson: xPerson || 'A'
   };
   localState = emptyGameState(localTime);
-  localSDNotified = false;
-  localSeriesStatusText = null;
-  localEndgameRevealed = true;
-  lastMoveEval = null;
-  lastMoveEvalCellsCount = 0;
-  resetEvalBar();
-  clearMarks();
   leaveBtn.style.display = 'inline-block';
   leaveBtn.textContent = t('btn.backToMenu');
   resetBtn.textContent = t('btn.restart');
@@ -187,17 +172,11 @@ function handleLocalSeriesProgress(){
       if (!isTie) localSeries.gameNumber += 1;
       // Os símbolos alternam a cada novo jogo da série.
       localSeries.xPerson = otherPerson(localSeries.xPerson);
+      discardGame({ keepSeries: true }); // o jogo que acabou sai por inteiro; só o placar da série fica
       showNotification(t('notif.swap.title'), t('notif.swap.body', { name: escapeHtml(localSeries.players[localSeries.xPerson]) }));
       pencilNewSalt();
-      resetLiveEval();
+      if (localTime > 0) startClockTimer();
       localState = emptyGameState(localTime);
-      localMoves = [];
-      localSDNotified = false;
-      localSeriesStatusText = null;
-      lastMoveEval = null;
-      lastMoveEvalCellsCount = 0;
-      resetEvalBar();
-      clearMarks();
       renderGame(localState, localCtx());
       playSound('entrance'); // abertura do próximo jogo da série
       return;

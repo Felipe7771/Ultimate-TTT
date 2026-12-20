@@ -7,6 +7,72 @@
 // Renderização (local, Bigold e revisão)
 // ---------------------------------------------------------------------
 const SERIES_TROPHY = '<svg class="trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+
+// ---------------------------------------------------------------------
+// Tabuleiro persistente
+// ---------------------------------------------------------------------
+let boardNoAnimPending = false;
+const boardQuads = []; // boardQuads[q] = { el, cells: [9 casas], overlay: chave da marca atual do quadrante }
+
+function ensureBoardDom(){
+  if (boardQuads.length === NUM_Q && boardQuads[0].el.parentNode === boardEl) return;
+  boardEl.textContent = '';
+  boardQuads.length = 0;
+  boardEl._gridSalt = null;
+  for (let q = 0; q < NUM_Q; q++){
+    const qEl = document.createElement('div');
+    qEl.className = 'quadrant';
+    const cells = [];
+    for (let c = 0; c < 9; c++){
+      const cellEl = document.createElement('div');
+      cellEl.className = 'cell';
+      cellEl.dataset.num = c + 1;
+      cellEl._q = q; cellEl._c = c; cellEl._play = false;
+      qEl.appendChild(cellEl);
+      cells.push(cellEl);
+    }
+    boardEl.appendChild(qEl);
+    boardQuads.push({ el: qEl, cells, overlay: null });
+  }
+}
+
+// Esvazia o tabuleiro de vez (fim da partida / volta ao menu): nada do jogo anterior fica no DOM.
+function disposeBoardDom(){
+  boardQuads.length = 0;
+  boardEl.textContent = '';
+  boardEl._gridSalt = null;
+}
+
+// Um só ouvinte de clique para as 81 casas (antes eram até 81 ouvintes novos a cada desenho).
+boardEl.addEventListener('click', (e) => {
+  const cellEl = e.target.closest ? e.target.closest('.cell') : null;
+  if (!cellEl || !cellEl._play || !lastRendered) return;
+  lastRendered.ctx.onCellClick(cellEl._q, cellEl._c);
+});
+
+// Selo de avaliação da casa. label null = sem selo. Devolve true se criou um selo novo.
+// Mesmo selo na mesma casa não é recriado (a animação de entrada toca uma vez só).
+function syncMoveBadge(cellEl, evalKey, label, animate){
+  const info = label ? MOVE_EVAL_INFO[label] : null;
+  const cur = cellEl._badge || null;
+  if (!info){
+    if (cur){ cur.remove(); cellEl._badge = null; }
+    return false;
+  }
+  const key = label + '|' + pencilSalt + '|' + currentLang;
+  if (cur && cur.dataset.k === key) return false;
+  if (cur) cur.remove();
+  const badge = document.createElement('span');
+  badge.className = 'move-badge ' + info.className + (animate ? ' ' + info.animClass : '');
+  badge.dataset.k = key;
+  fillBadge(badge, info);
+  badge.style.borderRadius = pencilBlob(evalKey);
+  badge.title = t(info.labelKey);
+  cellEl.appendChild(badge);
+  cellEl._badge = badge;
+  return true;
+}
+
 function renderGame(state, ctx){
   lastRendered = { state, ctx };
   document.getElementById('evalBar').style.display = (ctx.review || (!ctx.chaos && showBar)) ? '' : 'none';
@@ -113,108 +179,121 @@ function renderGame(state, ctx){
     return !findWinLine(cells) && !!checkImpostorWin(cells, c, actorRole);
   };
 
-  // Tabuleiro
-  boardEl.innerHTML = '';
+  // Tabuleiro: os 9 quadrantes e as 81 casas são criados uma vez e reaproveitados; a cada desenho só muda o que mudou
+  // (classes, símbolo da casa, selo, linha de quadrante vencido). Nada de recriar 400+ elementos a cada lance.
+  ensureBoardDom();
+  // Os elementos agora são reaproveitados, então as transições de cor do CSS passariam a animar a cada lance
+  // (repintura em todos os quadros por ~0,2 s). Desligadas só durante a atualização; o hover continua suave.
+  boardEl.classList.add('no-anim');
+  if (!boardNoAnimPending){
+    boardNoAnimPending = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => { boardEl.classList.remove('no-anim'); boardNoAnimPending = false; }));
+  }
+  const penKey = pencilSalt + '|' + pencilIconStyle() + '|' + currentLang;
   for (let q = 0; q < NUM_Q; q++){
-    const qEl = document.createElement('div');
-    qEl.className = 'quadrant';
-
+    const bq = boardQuads[q], qEl = bq.el;
     const status = state.quadrantStatus[q];
-    if (status === 'X') qEl.classList.add('locked-x');
-    else if (status === 'O') qEl.classList.add('locked-o');
-    else if (status === 'draw') qEl.classList.add('locked-draw');
-
+    const winType = state.quadrantWinType[q];
     const quadrantOpen = !state.gameOver && isQuadrantPlayable(state, q);
     const playableHere = quadrantOpen && iCanPlayGlobally;
-    if (quadrantOpen){
-      qEl.classList.add('eligible', state.currentPlayer === 'X' ? 'turn-x' : 'turn-o');
-    }
+
+    let qCls = 'quadrant';
+    if (status === 'X') qCls += ' locked-x';
+    else if (status === 'O') qCls += ' locked-o';
+    else if (status === 'draw') qCls += ' locked-draw';
+    if (quadrantOpen) qCls += ' eligible ' + (state.currentPlayer === 'X' ? 'turn-x' : 'turn-o');
+    if ((status === 'X' || status === 'O') && winType === 'impostor') qCls += ' impostor-won';
+    if (qEl.className !== qCls) qEl.className = qCls;
 
     for (let c = 0; c < 9; c++){
-      const cellEl = document.createElement('div');
+      const cellEl = bq.cells[c];
       const value = getCell(state, q, c);
-      cellEl.className = 'cell';
-      cellEl.dataset.num = c + 1;
-      if (c === 6) cellEl.dataset.quad = quadrantName(q);
-      if (value){
-        cellEl.classList.add('filled', value.toLowerCase());
-        cellEl.setAttribute('aria-label', value);
-        cellEl.appendChild(pencilSymbol(value, q * 9 + c));
-      }
-      if (!playableHere && !value){
-        cellEl.classList.add('locked-turn');
-      }
-      if (playableHere && !value){
-        cellEl.addEventListener('click', () => ctx.onCellClick(q, c));
-        if (hintImpostor && wouldImpostorWin(q, c)) cellEl.classList.add('impostor-hit');
-      }
       const evalKey = q * 9 + c;
-      if (ctx.review && ctx.review.step > 0 && review.moves[ctx.review.step - 1] === evalKey){
-        cellEl.classList.add('review-last');
+      let cls = 'cell';
+      if (value) cls += ' filled ' + value.toLowerCase();
+      if (!playableHere && !value) cls += ' locked-turn';
+      if (playableHere && !value && hintImpostor && wouldImpostorWin(q, c)) cls += ' impostor-hit';
+      if (ctx.review && ctx.review.step > 0 && review.moves[ctx.review.step - 1] === evalKey) cls += ' review-last';
+      if (!ctx.review && ctx.lastMove === evalKey && value) cls += ' last-move';
+      if (cellEl.className !== cls) cellEl.className = cls;
+      cellEl._play = playableHere && !value; // quem trata o clique é boardEl (um só ouvinte para as 81 casas)
+      if (c === 6){
+        const nm = quadrantName(q);
+        if (cellEl.dataset.quad !== nm) cellEl.dataset.quad = nm;
       }
-      if (!ctx.review && ctx.lastMove === evalKey && value){
-        cellEl.classList.add('last-move');
+
+      // Símbolo: só refaz quando a casa muda de dono ou o desenho (partida/estilo de ícones) muda.
+      const symKey = value ? value + '|' + penKey : '';
+      if (cellEl._sym !== symKey){
+        if (cellEl._symEl){ cellEl._symEl.remove(); cellEl._symEl = null; }
+        if (value){
+          cellEl._symEl = pencilSymbol(value, evalKey);
+          cellEl.insertBefore(cellEl._symEl, cellEl.firstChild);
+          cellEl.setAttribute('aria-label', value);
+        } else cellEl.removeAttribute('aria-label');
+        cellEl._sym = symKey;
       }
-      if (!chaosOn && (ctx.review || showEval) && lastMoveEval && lastMoveEval.index === evalKey){
-        const info = MOVE_EVAL_INFO[lastMoveEval.label];
-        if (info){
-          const badge = document.createElement('span');
-          badge.className = 'move-badge ' + info.className + (lastMoveEval.justSet ? ' ' + info.animClass : '');
-          fillBadge(badge, info);
-          badge.style.borderRadius = pencilBlob(evalKey);
-          badge.title = t(info.labelKey);
-          cellEl.appendChild(badge);
-          lastMoveEval.justSet = false;
-        }
+
+      // Selo de avaliação (só na casa do último lance avaliado).
+      let badgeLabel = null;
+      if (!chaosOn && (ctx.review || showEval) && lastMoveEval && lastMoveEval.index === evalKey && MOVE_EVAL_INFO[lastMoveEval.label]){
+        badgeLabel = lastMoveEval.label;
       }
-      qEl.appendChild(cellEl);
+      if (syncMoveBadge(cellEl, evalKey, badgeLabel, !!(lastMoveEval && lastMoveEval.justSet)) && lastMoveEval) lastMoveEval.justSet = false;
     }
 
-    const winType = state.quadrantWinType[q];
-    if ((status === 'X' || status === 'O') && winType === 'maltese'){
-      // Cruz de Malta: 2 linhas — horizontal 4–6 e vertical 2–8.
-      const color = status === 'X' ? 'var(--x-color)' : 'var(--o-color)';
-      const svgNS = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(svgNS, 'svg');
-      svg.setAttribute('class', 'win-line-svg');
-      svg.setAttribute('viewBox', '0 0 100 100');
-      svg.setAttribute('preserveAspectRatio', 'none');
-      [[16.6, 50, 83.3, 50], [50, 16.6, 50, 83.3]].forEach(([x1, y1, x2, y2], k) => {
-        pencilWinLine(svg, { x1, y1, x2, y2 }, color, 'q' + q + 'm' + k);
-      });
-      qEl.appendChild(svg);
-    } else if ((status === 'X' || status === 'O') && winType === 'impostor'){
-      // Sem linha: o quadrante fica travado na cor de quem o tomou.
-      qEl.classList.add('impostor-won');
-      const mark = document.createElement('div');
-      mark.className = 'impostor-mark ' + status.toLowerCase();
-      mark.appendChild(pencilSymbol(status, 'imp' + q));
-      qEl.appendChild(mark);
-    } else if ((status === 'X' || status === 'O') && state.quadrantWinLine[q]){
-      const coords = LINE_COORDS[state.quadrantWinLine[q]];
-      const color = status === 'X' ? 'var(--x-color)' : 'var(--o-color)';
-      const svgNS = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(svgNS, 'svg');
-      svg.setAttribute('class', 'win-line-svg');
-      svg.setAttribute('viewBox', '0 0 100 100');
-      svg.setAttribute('preserveAspectRatio', 'none');
-      pencilWinLine(svg, coords, color, 'q' + q + 'l' + state.quadrantWinLine[q]);
-      qEl.appendChild(svg);
-    } else if (status === 'draw'){
-      const badge = document.createElement('div');
-      badge.className = 'draw-badge';
-      badge.textContent = t('board.draw');
-      qEl.appendChild(badge);
-    } else if (status === null && state.quadrantDoubled[q]){
-      const watermark = document.createElement('div');
-      watermark.className = 'x2-watermark';
-      watermark.textContent = '×2';
-      qEl.appendChild(watermark);
+    // Marcas do quadrante (linha de vitória, impostor, empate, ×2): só refeitas quando algo delas muda.
+    const ovKey = status + '|' + winType + '|' + state.quadrantWinLine[q] + '|' + (status === null && state.quadrantDoubled[q]) + '|' + penKey;
+    if (bq.overlay !== ovKey){
+      while (qEl.children.length > 9) qEl.removeChild(qEl.lastChild);
+      if ((status === 'X' || status === 'O') && winType === 'maltese'){
+        // Cruz de Malta: 2 linhas — horizontal 4–6 e vertical 2–8.
+        const color = status === 'X' ? 'var(--x-color)' : 'var(--o-color)';
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'win-line-svg');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        [[16.6, 50, 83.3, 50], [50, 16.6, 50, 83.3]].forEach(([x1, y1, x2, y2], k) => {
+          pencilWinLine(svg, { x1, y1, x2, y2 }, color, 'q' + q + 'm' + k);
+        });
+        qEl.appendChild(svg);
+      } else if ((status === 'X' || status === 'O') && winType === 'impostor'){
+        // Sem linha: o quadrante fica travado na cor de quem o tomou (classe impostor-won, acima).
+        const mark = document.createElement('div');
+        mark.className = 'impostor-mark ' + status.toLowerCase();
+        mark.appendChild(pencilSymbol(status, 'imp' + q));
+        qEl.appendChild(mark);
+      } else if ((status === 'X' || status === 'O') && state.quadrantWinLine[q]){
+        const coords = LINE_COORDS[state.quadrantWinLine[q]];
+        const color = status === 'X' ? 'var(--x-color)' : 'var(--o-color)';
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'win-line-svg');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        pencilWinLine(svg, coords, color, 'q' + q + 'l' + state.quadrantWinLine[q]);
+        qEl.appendChild(svg);
+      } else if (status === 'draw'){
+        const badge = document.createElement('div');
+        badge.className = 'draw-badge';
+        badge.textContent = t('board.draw');
+        qEl.appendChild(badge);
+      } else if (status === null && state.quadrantDoubled[q]){
+        const watermark = document.createElement('div');
+        watermark.className = 'x2-watermark';
+        watermark.textContent = '×2';
+        qEl.appendChild(watermark);
+      }
+      bq.overlay = ovKey;
     }
-
-    boardEl.appendChild(qEl);
   }
-  pencilGridLines(boardEl);
+  // Grade grande (#): sorteada por partida, só refeita quando o número da partida muda.
+  if (boardEl._gridSalt !== pencilSalt){
+    Array.from(boardEl.querySelectorAll(':scope > .grid-line')).forEach((el) => el.remove());
+    pencilGridLines(boardEl);
+    boardEl._gridSalt = pencilSalt;
+  }
 
   // Flash da tática: uma vez por quadrante. Tabuleiro vazio zera o controle;
   // no primeiro render (entrada tardia, espectador) só semeia, sem disparar.

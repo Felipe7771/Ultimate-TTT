@@ -18,7 +18,6 @@ const PALETTE_OPTIONS = [
   { id: 'default', label: 'palette.default' },
   { id: 'green', label: 'palette.green' },
   { id: 'pink', label: 'palette.pink' },
-  { id: 'mono', label: 'palette.mono' },
   { id: 'cyan', label: 'palette.cyan' }
 ];
 const SETTINGS_KEYS = { icons: 'uttt-icons', palette: 'uttt-palette' };

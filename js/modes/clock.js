@@ -5,6 +5,9 @@
  */
 
 let turnClock = null;     // { key, startedAt }
+let clockTimer = null;    // só existe com o Modo de Tempo ligado (e some junto com a partida)
+function startClockTimer(){ if (!clockTimer) clockTimer = setInterval(tickClocks, 200); }
+function stopClockTimer(){ if (clockTimer){ clearInterval(clockTimer); clockTimer = null; } }
 
 function filledCount(cells){ return (cells || []).filter((v) => v !== null).length; }
 
