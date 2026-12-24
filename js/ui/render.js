@@ -148,7 +148,7 @@ function renderGame(state, ctx){
 
   // Painel do Modo Caos
   const chaosOn = !!ctx.chaos;
-  chaosCol.style.display = chaosOn ? 'flex' : 'none';
+  chaosCol.style.display = chaosOn ? '' : 'none'; // '' = o CSS decide (coluna no PC, "display: contents" no celular)
   let actorRole = null;
   if (chaosOn){
     actorRole = state.currentPlayer;
@@ -202,7 +202,6 @@ function renderGame(state, ctx){
     else if (status === 'O') qCls += ' locked-o';
     else if (status === 'draw') qCls += ' locked-draw';
     if (quadrantOpen) qCls += ' eligible ' + (state.currentPlayer === 'X' ? 'turn-x' : 'turn-o');
-    if ((status === 'X' || status === 'O') && winType === 'impostor') qCls += ' impostor-won';
     if (qEl.className !== qCls) qEl.className = qCls;
 
     for (let c = 0; c < 9; c++){
@@ -242,7 +241,7 @@ function renderGame(state, ctx){
       if (syncMoveBadge(cellEl, evalKey, badgeLabel, !!(lastMoveEval && lastMoveEval.justSet)) && lastMoveEval) lastMoveEval.justSet = false;
     }
 
-    // Marcas do quadrante (linha de vitória, impostor, empate, ×2): só refeitas quando algo delas muda.
+    // Marcas do quadrante (linha de vitória, Cruz de Malta, empate, ×2): só refeitas quando algo delas muda.
     const ovKey = status + '|' + winType + '|' + state.quadrantWinLine[q] + '|' + (status === null && state.quadrantDoubled[q]) + '|' + penKey;
     if (bq.overlay !== ovKey){
       while (qEl.children.length > 9) qEl.removeChild(qEl.lastChild);
@@ -258,13 +257,8 @@ function renderGame(state, ctx){
           pencilWinLine(svg, { x1, y1, x2, y2 }, color, 'q' + q + 'm' + k);
         });
         qEl.appendChild(svg);
-      } else if ((status === 'X' || status === 'O') && winType === 'impostor'){
-        // Sem linha: o quadrante fica travado na cor de quem o tomou (classe impostor-won, acima).
-        const mark = document.createElement('div');
-        mark.className = 'impostor-mark ' + status.toLowerCase();
-        mark.appendChild(pencilSymbol(status, 'imp' + q));
-        qEl.appendChild(mark);
       } else if ((status === 'X' || status === 'O') && state.quadrantWinLine[q]){
+        // Linha normal ou do Círculo Impostor: traço na cor de quem marcou o ponto (no impostor, quem jogou o círculo).
         const coords = LINE_COORDS[state.quadrantWinLine[q]];
         const color = status === 'X' ? 'var(--x-color)' : 'var(--o-color)';
         const svgNS = 'http://www.w3.org/2000/svg';

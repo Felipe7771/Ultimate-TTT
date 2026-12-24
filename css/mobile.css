@@ -1,0 +1,63 @@
+/*
+ * Celular (até 760px): ordem dos blocos da partida e layout próprio da revisão.
+ *
+ * A coluna principal vira "display: contents" (como no PC largo) para os blocos poderem ser reordenados com "order":
+ *   10 placar · 20 texto de lance · (30 explicação da revisão) · 40 tabuleiro · 50 explicação (fora da revisão)
+ *   60/61 Círculo Impostor (Caos) · 70 botões · 80 cartões das táticas (Caos)
+ */
+
+@media (max-width: 760px){
+  #screen-game .layout{ flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 0; }
+  #screen-game .main-col, #screen-game .chaos-col{ display: contents; } /* o JS esconde o Caos com display:none inline */
+  #screen-game .layout > *{ flex: none; }
+
+  #screen-game .series-info-bar{ order: 5; max-width: 620px; }
+  #screen-game .scoreboard{ order: 10; max-width: 620px; }
+  #screen-game .status-line{ order: 20; max-width: 620px; }
+  #screen-game .board-row{ order: 40; }
+  #screen-game .review-note{ order: 50; }
+  #screen-game .controls{ order: 70; max-width: 620px; }
+
+  /* Modo Caos: armar o Impostor e as cargas ficam acima dos botões de menu / nova partida */
+  #screen-game .impostor-charges{ order: 60; width: min(92vw, 560px); margin-top: 14px; }
+  #screen-game .impostor-btn{ order: 61; width: min(92vw, 560px); margin-top: 6px; }
+  #screen-game .chaos-col > .log-title{ order: 80; width: min(92vw, 560px); margin-top: 22px; }
+  #screen-game .chaos-col > .tactic-card{ order: 81; width: min(92vw, 560px); margin-bottom: 10px; }
+
+  /* ---------- Revisão da partida ---------- */
+  #screen-game{
+    --rn-h: 122px;    /* altura fixa da explicação do lance (passou disso, rola por dentro) */
+    --best-h: 58px;   /* altura fixa do "Melhor lance" */
+  }
+
+  /* Placares espremidos: sem nomes nem relógio, só X / O e os pontos */
+  #screen-game.reviewing .scoreboard{ margin-bottom: 6px; gap: 6px; }
+  #screen-game.reviewing .score-label,
+  #screen-game.reviewing .clock{ display: none; }
+  #screen-game.reviewing .score-card{ padding: 3px 12px; border-radius: 8px; }
+  #screen-game.reviewing .score-mark{ font-size: 17px; line-height: 1.1; }
+  #screen-game.reviewing .score-value{ font-size: 22px; line-height: 1.1; }
+  #screen-game.reviewing .hash-icon{ width: 13px; height: 13px; }
+
+  /* Texto do lance (igual), mais perto do placar */
+  #screen-game.reviewing .status-line{ margin-bottom: 6px; }
+
+  /* Explicação e melhor lance: logo abaixo do texto do lance, em caixas de tamanho fixo */
+  #screen-game.reviewing .review-note{ order: 30; min-height: 0; margin: 0 auto 8px; }
+  #screen-game.reviewing .rn-card{ height: var(--rn-h); padding: 7px 10px; gap: 10px; }
+  #screen-game.reviewing .rn-bestcard{ height: var(--best-h); margin-top: 6px; }
+  /* sem lance a explicar, a caixa continua ocupando o espaço (nada sobe nem desce) */
+  #screen-game.reviewing .rn-card[hidden]{ display: flex; visibility: hidden; }
+  #screen-game.reviewing .rn-body{
+    align-self: stretch; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Voltar ao menu, Voltar e Avançar na mesma linha */
+  #screen-game.reviewing .controls{
+    flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 6px; margin-top: 10px;
+  }
+  #screen-game.reviewing .controls button{ white-space: nowrap; padding: 9px 10px; font-size: 13px; }
+  #screen-game.reviewing .review-nav{ margin-left: 0; gap: 6px; }
+  #screen-game.reviewing .review-nav button{ min-width: 0; }
+}

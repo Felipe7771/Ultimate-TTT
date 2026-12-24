@@ -128,6 +128,7 @@ function startReview(data){
   leaveBtn.style.display = 'inline-block';
   leaveBtn.textContent = t('btn.backToMenu');
   document.getElementById('topBanner').classList.remove('show'); // aviso da partida já não vale
+  screens.game.classList.add('reviewing'); // layout próprio da revisão no celular (css/mobile.css)
   showScreen('game');
   renderReview();          // mostra o início da partida, desfocado
   startReviewLoading();    // e calcula a revisão inteira antes de liberar a navegação
@@ -253,6 +254,7 @@ function toggleBestMove(){
 
 function exitReview(){
   review = null;
+  screens.game.classList.remove('reviewing');
   evalCancelTag('review');
   autoMarks = null;
   drawMarks();

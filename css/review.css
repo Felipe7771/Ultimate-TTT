@@ -74,7 +74,8 @@ background: color-mix(in srgb, var(--bg) 45%, transparent);
 .rl-bar{ height: 6px; border-radius: 3px; background: var(--line-soft); overflow:hidden; }
 .rl-bar i{ display:block; width: 0; height: 100%; background: var(--o-color); transition: width .15s linear; }
 .review-nav{ display:none; gap: 8px; margin-left:auto; }
-.review-nav button{ min-width: 96px; white-space: nowrap; }
+.review-nav button{ min-width: 96px; white-space: nowrap; display:inline-flex; align-items:center; justify-content:center; gap: 6px; }
+.nav-arrow{ width: 14px; height: 14px; flex: none; }
 @media (max-width: 480px){ .review-nav button{ min-width: 0; padding-left: 12px; padding-right: 12px; } }
 .review-nav button:disabled:hover{ color: var(--text-muted); background: transparent; border-color: var(--line-soft); }
 .cell.review-last, .quadrant:not(.eligible) .cell.review-last{

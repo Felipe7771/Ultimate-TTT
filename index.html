@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/review.css">
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/desktop.css">
+<link rel="stylesheet" href="css/mobile.css">
 
 </head>
 <body>
@@ -62,7 +63,7 @@
 <div class="screen show" id="screen-menu">
   <div class="setup-card">
     <h1>Ultimate <i>TTT</i></h1>
-    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v25.c01 (offline)</i></p>
+    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v26.c00 (offline)</i></p>
     <label class="checkbox-row">
       <input type="checkbox" id="seriesToggleLocal">
       <b data-i18n="menu.series.b">Best of 3</b> <span data-i18n="menu.series.rest">(first to win 2 games takes the series)</span>
@@ -235,8 +236,8 @@
       <div class="controls">
         <button class="leave" id="btnLeaveGame" style="display:none;">Back to menu</button>
         <div class="review-nav" id="reviewNav">
-          <button class="reset" id="btnReviewBack" type="button" title="Left arrow" data-i18n-title="review.leftTitle"><span data-i18n="review.back">◀ Back</span></button>
-          <button class="primary" id="btnReviewNext" type="button" title="Right arrow" data-i18n-title="review.rightTitle"><span data-i18n="review.next">Next ▶</span></button>
+          <button class="reset" id="btnReviewBack" type="button" title="Left arrow" data-i18n-title="review.leftTitle"><svg class="nav-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span data-i18n="review.back">Back</span></button>
+          <button class="primary" id="btnReviewNext" type="button" title="Right arrow" data-i18n-title="review.rightTitle"><span data-i18n="review.next">Next</span><svg class="nav-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
         </div>
         <div class="switches" id="evalSwitches" style="display:none;">
           <label class="switch" title="Move evaluation" data-i18n-title="sw.eval">

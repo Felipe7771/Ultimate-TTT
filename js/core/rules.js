@@ -93,16 +93,17 @@ function applyMove(state, qIndex, cIndex, player, opts){
     const winLine = findWinLine(cells);
     const isDoubledQuadrant = state.quadrantDoubled[qIndex];
     let tactic = null;
+    let impostorLine = null; // fileira de 3 que o Círculo Impostor fechou (a tela desenha o traço nela)
     if (!winLine){
       if (chaos && checkMalteseWin(cells, player)) tactic = 'maltese';
-      else if (armed && state.impostorCharges[player] > 0 && checkImpostorWin(cells, cIndex, player)){
+      else if (armed && state.impostorCharges[player] > 0 && (impostorLine = checkImpostorWin(cells, cIndex, player))){
         tactic = 'impostor';
         state.impostorCharges[player] -= 1;
       }
     }
     if (winLine || tactic){
       state.quadrantStatus[qIndex] = player;
-      state.quadrantWinLine[qIndex] = winLine ? winLine.join(',') : null;
+      state.quadrantWinLine[qIndex] = winLine ? winLine.join(',') : (impostorLine ? impostorLine.join(',') : null);
       state.quadrantWinType[qIndex] = tactic;
       state.scores[player] += isDoubledQuadrant ? 2 : 1;
     } else if (cells.every(v => v !== null)){
