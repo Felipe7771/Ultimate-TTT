@@ -33,3 +33,12 @@ background: var(--panel-2); color: var(--text); border: 4px solid currentColor;
 @media (prefers-reduced-motion: reduce){
 .versus-side, .versus-vs, .versus-first{ animation: none !important; }
 }
+
+/* Controle de ELO do Bigold (menu) */
+.bot-elo{ margin: 4px 0 8px; padding: 0 2px; }
+.bot-elo label{ display:flex; justify-content:space-between; align-items:baseline; font-size: 13px; color: var(--text-muted); margin-bottom: 2px; }
+.bot-elo label b{ font-family:'Fraunces', serif; font-size: 18px; color: var(--bot-color); font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .bot-elo label b{ color: #b99be0; }
+.bot-elo input[type=range]{ width: 100%; margin: 4px 0 0; accent-color: var(--bot-color); cursor: pointer; }
+.bot-elo-scale{ display:flex; justify-content:space-between; gap: 8px; font-size: 11px; color: var(--text-muted); opacity: .8; }
+.bot-elo-scale span:nth-child(2){ flex: 1; text-align:center; font-style: italic; }

@@ -61,3 +61,13 @@
   #screen-game.reviewing .review-nav{ margin-left: 0; gap: 6px; }
   #screen-game.reviewing .review-nav button{ min-width: 0; }
 }
+
+/* Fim de jogo no celular: resumo mais justo (selos + ELO + botão de revisão cabem sobre o tabuleiro) */
+@media (max-width: 760px){
+  .endgame-card{ padding: 10px 12px; }
+  .endgame-card h2{ margin-bottom: 10px; }
+  .endgame-minimap{ width: 60px; height: 60px; margin-bottom: 8px; }
+  .eg-badges{ min-height: 64px; margin-bottom: 4px; }
+  .endgame-score-item .eg-value{ font-size: 36px; }
+  .review-open{ margin-top: 10px; }
+}

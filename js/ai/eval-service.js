@@ -26,7 +26,7 @@ const EVAL_LOCAL_TASKS = {
     if (!p.keepPre) delete dbg.pre;
     return { label, dbg };
   },
-  bot: (p) => chooseBotMove(p.state)
+  bot: (p) => chooseBotMove(p.state, p.elo)
 };
 
 let evalWorker = null;

@@ -5,10 +5,23 @@
 
 const BOT_TIE_MARGIN = 0.05; // lances até essa distância do melhor são sorteados
 
-function chooseBotMove(state){
+// elo (0–3000): a cada jogada, com chance 1 − elo/3000 o Bigold joga uma casa legal qualquer (sorteio uniforme);
+// no resto das vezes joga o melhor lance do avaliador. 0 = sempre aleatório; 3000 = nunca erra de propósito.
+// Sem elo (undefined) = 3000.
+const BOT_ELO_MAX = 3000;
+function botRandomChance(elo){
+  const n = Number.isFinite(elo) ? Math.min(BOT_ELO_MAX, Math.max(0, elo)) : BOT_ELO_MAX;
+  return 1 - n / BOT_ELO_MAX;
+}
+
+function chooseBotMove(state, elo){
   const player = state.currentPlayer;
   const moves = evalLegalMoves(state);
   if (moves.length <= 1) return moves[0] || null;
+  if (Math.random() < botRandomChance(elo)){
+    const r = moves[Math.floor(Math.random() * moves.length)];
+    return [r[0], r[1]];
+  }
   const cands = evalCandidates(state, player, moves);
   const bestVal = Math.max(...cands.map((x) => x.val));
   const bestTs = Math.max(...cands.map((x) => x.ts));

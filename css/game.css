@@ -378,6 +378,8 @@ overflow: hidden;
 text-overflow: ellipsis;
 max-width: 140px;
 }
+/* ELO aproximado da partida, logo abaixo do nome */
+.endgame-score-item .eg-elo{ font-size: 12px; font-style: italic; font-weight: 300; color: var(--text-muted); min-height: 1.3em; line-height: 1.3; white-space: nowrap; }
 .endgame-score-item .eg-value{
 font-family:'Fraunces', serif;
 font-weight: 700;

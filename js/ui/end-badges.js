@@ -34,6 +34,8 @@ function endBadgeCounts(job, player){
 
 function clearEndBadges(){
   ['X', 'O'].forEach((p) => {
+    const elo = document.getElementById('egElo' + p);
+    if (elo) elo.textContent = '';
     const el = document.getElementById('egBadges' + p);
     if (!el) return;
     el.textContent = '';
@@ -46,6 +48,12 @@ function paintEndBadges(job){
   if (!job) return;
   const hide = job.ctx && job.ctx.bot ? (job.ctx.bot.human === 'X' ? 'O' : 'X') : null; // contra o Bigold, só os do jogador
   ['X', 'O'].forEach((p) => {
+    // ELO aproximado da partida (dos dois jogadores, inclusive o Bigold): só quando todos os lances já foram avaliados.
+    const eloEl = document.getElementById('egElo' + p);
+    if (eloEl){
+      const elo = job.done ? eloOfEvals(job.evals, p) : null;
+      eloEl.textContent = elo === null ? '' : t('end.elo', { n: elo });
+    }
     const el = document.getElementById('egBadges' + p);
     if (!el) return;
     const key = job.sig + ':' + job.done + ':' + (hide === p);

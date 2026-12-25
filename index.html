@@ -63,7 +63,7 @@
 <div class="screen show" id="screen-menu">
   <div class="setup-card">
     <h1>Ultimate <i>TTT</i></h1>
-    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v26.c00 (offline)</i></p>
+    <p class="subtitle"><i data-i18n="menu.version">current version: 1.v28.c00 (offline)</i></p>
     <label class="checkbox-row">
       <input type="checkbox" id="seriesToggleLocal">
       <b data-i18n="menu.series.b">Best of 3</b> <span data-i18n="menu.series.rest">(first to win 2 games takes the series)</span>
@@ -85,6 +85,11 @@
       <span data-i18n="menu.local">Play Local</span>
       <span class="hint" data-i18n="menu.localHint">Two players taking turns on the same device</span>
     </button>
+    <div class="bot-elo" id="botEloBox">
+      <label for="botElo"><span data-i18n="menu.botElo">Bigold's ELO</span> <b id="botEloVal">1500</b></label>
+      <input type="range" id="botElo" min="0" max="3000" step="50" value="1500" aria-describedby="botEloHint">
+      <div class="bot-elo-scale" id="botEloHint"><span>0</span><span data-i18n="menu.botEloHint">random moves ← → no deliberate mistakes</span><span>3000</span></div>
+    </div>
     <button class="big-button bot" id="btnBot">
       <span data-i18n="menu.bot">Play against Bigold</span>
       <span class="hint" data-i18n="menu.botHint">You against the bot. No Best of 3, Time or Chaos</span>
@@ -181,12 +186,14 @@
               <div class="endgame-score-item x">
                 <div class="eg-badges" id="egBadgesX"></div>
                 <span class="eg-label" id="egLabelX">X</span>
+                <span class="eg-elo" id="egEloX"></span>
                 <span class="eg-value" id="egValueX">0</span>
               </div>
               <div class="endgame-vs">×</div>
               <div class="endgame-score-item o">
                 <div class="eg-badges" id="egBadgesO"></div>
                 <span class="eg-label" id="egLabelO">O</span>
+                <span class="eg-elo" id="egEloO"></span>
                 <span class="eg-value" id="egValueO">0</span>
               </div>
             </div>
@@ -285,6 +292,7 @@
 <script src="js/ai/evaluator.js"></script>
 <script src="js/ai/reasons.js"></script>
 <script src="js/ai/bot-engine.js"></script>
+<script src="js/ai/elo.js"></script>
 <script src="js/ai/eval-fingerprint.js"></script>
 <script src="js/ai/eval-worker-bundle.js"></script>
 <script src="js/ai/eval-service.js"></script>
